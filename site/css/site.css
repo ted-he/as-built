@@ -101,7 +101,7 @@ a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
   flex-direction: column;
   gap: 12px;
 }
-.card-meta { display: flex; justify-content: space-between; gap: 12px; font: 400 12px var(--font-mono); color: var(--muted); }
+.timestamp { font: 400 12px var(--font-mono); color: var(--muted); }
 .card h3 { margin: 0; font-size: 20px; font-weight: 600; }
 .card p { margin: 0; font-size: 15px; line-height: 1.55; color: var(--body); }
 .tags { display: flex; gap: 8px; flex-wrap: wrap; margin: auto 0 0; padding: 8px 0 0; list-style: none; }

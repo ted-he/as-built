@@ -171,7 +171,7 @@ def render_cards(id_: str, heading: str, items: list[dict]) -> str:
             if tags else ""
         )
         cards.append(f"""        <article class="card">
-          <div class="card-meta"><span>{need(item, "label", id_, i).upper()}</span><span>{need(item, "year", id_, i)}</span></div>
+          <span class="timestamp">{need(item, "timestamp", id_, i)}</span>
           <h3>{title}</h3>
           <p>{need(item, "text", id_, i)}</p>{tags_html}
         </article>""")

@@ -6,7 +6,7 @@
     ".site-name", ".nav a",
     ".hero h1", ".lede", ".detail", ".detail a",
     ".section-head h1", ".section-head h2", ".post-head .count", ".empty",
-    ".card", ".card-meta span", ".card h3", ".card p", ".tags li",
+    ".card", ".timestamp", ".card h3", ".card p", ".tags li",
     ".photo img", ".photo figcaption",
     ".post",
     "#about .prose > *", // but not in posts, where a box would follow you as you read
@@ -16,7 +16,7 @@
   // Not highlighted themselves, but distances are measured to them: boxes from the inside, and
   // rows that hold several things from the outside.
   const containers = ".details, .wrap";
-  const rows = ".section-head, .card-meta";
+  const rows = ".section-head";
   const overlay = ".grid-dims, .space"; // dimensions that are there already
 
   const layer = document.createElement("div");
