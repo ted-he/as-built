@@ -134,9 +134,22 @@
 
   const resized = new ResizeObserver(draw);
 
-  // Follows the cursor immediately; CSS fades the box out when it leaves.
+  const still = matchMedia("(prefers-reduced-motion: reduce)");
+
+  // There is one box, so when it moves on to something else a copy stays behind to fade out.
+  function leaveCopy() {
+    if (still.matches) return;
+    const copy = box.cloneNode(true);
+    copy.classList.remove("on");
+    layer.prepend(copy); // under the box
+    copy.animate({ opacity: [1, 0] }, { duration: 120, easing: "ease" }).finished.finally(() => copy.remove());
+  }
+
+  // Follows the cursor immediately. The last thing always fades out: here when the cursor goes
+  // on to something else, and in CSS when it goes nowhere in particular.
   function inspect(next) {
     if (next === target) return;
+    if (target && next) leaveCopy();
     resized.disconnect();
     target = next;
     box.classList.toggle("on", Boolean(target));
