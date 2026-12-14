@@ -73,19 +73,19 @@ tags = ["C++"]
 # ---------------------------------------------------------------------------
 
 [[work]]
-timestamp = "05/2026 -- 08/2026"
+timestamp = "05/2026 - 08/2026"
 title = "Jane Street"
 text = "Designed a system for efficient storage and forward-compatible use of historical artifacts."
 tags = ["OCaml"]
 
 [[work]]
-timestamp = "01/2026 -- 04/2026"
+timestamp = "01/2026 - 04/2026"
 title = "Databricks"
 text = "Unified Delta Lake commit APIs into a more powerful and expressive single path."
 tags = ["Scala", "Protobuf"]
 
 [[work]]
-timestamp = "05/2025 -- 08/2025"
+timestamp = "05/2025 - 08/2025"
 title = "Meta"
 text = "Designed an e2e latency monitor for a totally ordered pub-sub streaming service."
 tags = ["C++", "Apache Thrift"]
