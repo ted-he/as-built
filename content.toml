@@ -96,7 +96,7 @@ label = "Internship"
 year = "2025"
 title = "Meta"
 text = "Designed an e2e latency monitor for a totally ordered pub-sub streaming service."
-tags = ["C++"]
+tags = ["C++", "Apache Thrift"]
 
 # ---------------------------------------------------------------------------
 # Photography page: put image files in site/photos/, then add a block like this:

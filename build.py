@@ -37,6 +37,8 @@ TEMPLATES = ROOT / "templates"
 STATIC = ROOT / "site"
 OUT = ROOT / "_site"
 
+STATEMENT_WORDS = 60  # an about.md shorter than this is set as a statement, in larger type
+
 
 def esc(value) -> str:
     return html.escape(str(value), quote=True)
@@ -258,7 +260,10 @@ def pages(content: dict) -> dict[str, str]:
     }
     for slug, (items, render) in subpages.items():
         built[f"{slug}/index.html"] = page(render(items, "../"), root="../", slug=slug, heading=slug.capitalize())
-    about = fill("about", margin=MARGIN, body=to_html(ABOUT.read_text()))
+    # While there is only a little to say, the about page says it in larger type.
+    about_text = ABOUT.read_text()
+    prose = "prose statement" if len(about_text.split()) < STATEMENT_WORDS else "prose"
+    about = fill("about", margin=MARGIN, prose=prose, body=to_html(about_text))
     built["about/index.html"] = page(about, root="../", slug="about", heading="About")
     for post in content["writing"]:
         body = fill(

@@ -50,18 +50,6 @@
 }
 @media (max-width: 1168px) { .stack::after { margin: 0 calc(var(--column-inset) - var(--line)); } }
 
-/* Hatch in the gaps between bands, behind them: bands have a solid background,
-   so it only shows where the flex gap is. */
-.stack::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  max-width: var(--column-max);
-  margin: 0 auto;
-  background: var(--hatch);
-}
-@media (max-width: 1168px) { .stack::before { margin: 0 var(--column-inset); } }
-
 /* + marks where each rule crosses the column edges. Each is one square, two arms and a
    line across, holding two strokes that start one arm in. */
 :is(.band, .frame-end) > .wrap::before,
@@ -82,37 +70,65 @@
 :is(.band, .frame-end) > .wrap::before { left: calc(-1 * var(--line) - var(--arm)); }
 :is(.band, .frame-end) > .wrap::after { left: calc(100% - var(--arm)); }
 
-/* Dimension for each gap, from the previous band's bottom down onto this band's rule.
-   ::before is the line with its two end ticks, ::after the number on it. */
+/* Each gap, from the previous band's bottom down onto this band's rule: ::before is its
+   dimension line with the two end ticks, ::after the hatching with the number on it. The
+   .spaces inside a .centred section are drawn the same way, and stand in for the gap after it. */
 .stack > * + * { counter-reset: gap var(--gap); --gap-height: calc(var(--gap) * 1px); }
-.stack > * + *::before {
-  content: "";
+.stack > * + *::before,
+.stack > * + *::after,
+.space::before,
+.space::after {
   position: absolute;
   top: calc(-1 * var(--gap-height) - var(--line));
+  box-sizing: border-box;
+}
+.stack > * + *::before,
+.space::before {
+  content: "";
   left: calc(var(--gap-x) - var(--arm));
   width: calc(2 * var(--arm) + var(--line));
   height: calc(var(--gap-height) + var(--line));
-  box-sizing: border-box;
   border: solid var(--schem-ink);
   border-width: 1px 0;
   background: linear-gradient(var(--schem-ink), var(--schem-ink)) var(--arm) 0 / var(--line) 100% no-repeat;
 }
-.stack > * + *::after {
+.stack > * + *::after,
+.space::after {
+  --plate: linear-gradient(var(--bg), var(--bg)); /* clears the hatching and the line behind the number */
   content: counter(gap);
-  position: absolute;
-  top: calc(var(--gap-height) / -2);
-  left: calc(var(--gap-x) + var(--line) / 2);
-  transform: translate(-50%, -50%);
-  padding: 4px;
-  background: var(--bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  left: 0;
+  right: 0;
+  height: var(--gap-height);
+  max-width: var(--column-max); /* sized and centred like .wrap */
+  margin: 0 auto;
+  background: var(--plate) center / 26px 19px no-repeat, var(--hatch);
   color: var(--schem-ink);
   font: 500 11px/1 var(--font-mono);
+}
+@media (max-width: 1168px) { .stack > * + *::after { margin: 0 var(--column-inset); } }
+@media (max-width: 760px) {
+  .stack > * + *::after {
+    padding-left: calc(100% - 2 * var(--column-inset) - 56px); /* centres the number on --gap-x */
+    background-position: right 15px center, 0 0;
+  }
+}
+.space { counter-reset: gap var(--size); }
+.space::before, .space::after { top: calc(-1 * var(--line)); height: calc(100% + var(--line)); }
+.space:last-child { z-index: 1; } /* its end tick lies on the next rule */
+.space:last-child::before { top: 0; }
+.space::after { top: 0; height: 100%; margin: 0; }
+.centred + .band::before, .centred + .band::after { display: none; }
+@media (max-width: 760px) {
+  .space { --gap-x: calc(100% - 28px); }
+  .space::after { padding-left: calc(100% - 56px); background-position: right 15px center, 0 0; }
 }
 
 /* A dimension: a line with a tick at each end and its length in a <b>. dim-x measures across,
    dim-y down. Used for the left margin, the columns of a grid, and by the hover inspector.
-   The number sits in the line. When that is too short to hold it, it goes above a dim-x and to
-   the right of a dim-y. */
+   The number sits in the line, or above it in the margin when that gets too narrow. */
 .dim { position: relative; box-sizing: border-box; border: 0 solid var(--schem-ink); }
 .dim::before { content: ""; position: absolute; border: 0 solid var(--schem-ink); }
 .dim-x { height: calc(2 * var(--arm) + var(--line)); border-width: 0 1px; }
@@ -174,8 +190,9 @@
   pointer-events: none;
 }
 
-/* Grid gaps: the grid's background shows only between its solid children */
-.grid { background: var(--hatch); }
+/* Grid gaps: hatching behind the grid's solid children, so it only shows between them */
+.grid { isolation: isolate; }
+.grid::after { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--hatch); }
 
 /* Card padding: dashed line where the content box starts */
 .card {
@@ -198,6 +215,44 @@
 /* Side margin dimension, sized by schematic.js */
 .margin-dim { position: absolute; left: 0; top: 52px; }
 
+/* What shows when. The frame (rules, column edges, + marks) is always there. The detail on a
+   section appears while the cursor is in that section, along with the gaps on either side of
+   it, and the inspector below then handles single elements. It all appears at once and fades
+   when the cursor leaves. Nothing changes size, so the page doesn't move. Without a mouse there
+   is only the frame. */
+.band { --detail: 0; --gap-detail: 0; --fade: 120ms; }
+/* Bands are as wide as the window, but only the column counts as being in one: not the side
+   margins. The gap above a band belongs to it. */
+.band { pointer-events: none; }
+.band > .wrap, .stack > * + *::after { pointer-events: auto; }
+@media (hover: hover) {
+  .band:hover { --detail: 1; --gap-detail: 1; }
+  .band:hover + .band { --gap-detail: 1; }
+}
+.tag, .entries, .grid-dims, .margin-dim,
+:is(.hero h1, .hero .lede, .hero .meta, .details, .section-head, .grid, .posts, .empty, .status, .prose > *)::before,
+.grid::after,
+.space::before,
+.space::after,
+.card:first-child::after {
+  opacity: var(--detail);
+  transition: opacity calc((1 - var(--detail)) * var(--fade));
+}
+.stack > * + *::before,
+.stack > * + *::after {
+  opacity: var(--gap-detail);
+  transition: opacity calc((1 - var(--gap-detail)) * var(--fade));
+}
+.card {
+  outline-color: color-mix(in srgb, var(--schem-dash) calc(var(--detail) * 100%), transparent);
+  transition: outline-color calc((1 - var(--detail)) * var(--fade));
+}
+/* No mouse, no column dimensions: don't leave an empty row for them */
+@media not (hover: hover) {
+  .grid-dims { display: none; }
+  .grid-dims + .grid { margin-top: 16px; }
+}
+
 /* Hover inspector: one box that inspect.js moves over the content under the cursor. The layer
    covers the page and clips the dashed guides, so they never add scrollbars. */
 body { position: relative; }
@@ -208,9 +263,9 @@ body { position: relative; }
   border: 1px solid var(--schem-ink);
   background: color-mix(in srgb, var(--schem-hatch) 25%, transparent);
   opacity: 0;
-  transition: opacity 80ms; /* fading out */
+  transition: opacity 120ms; /* on leaving */
 }
-.inspect.on { opacity: 1; transition-duration: 120ms; /* fading in */ }
+.inspect.on { opacity: 1; transition: none; }
 @media (prefers-reduced-motion: reduce) { .inspect { transition: none; } }
 
 /* Dashed guides: the box's four edges, carried on past both ends of the window */
@@ -228,7 +283,6 @@ body { position: relative; }
 .inspect .dim { position: absolute; }
 .inspect .dim[hidden] { display: none; }
 .inspect .dim b { padding: 1px 3px; }
-.dim-y.short b { left: calc(100% + 2px); transform: translateY(-50%); }
 
 .inspect-label {
   position: absolute;

@@ -24,6 +24,7 @@
   // grid itself, so only the numbers need measuring.
   function labelGrids() {
     for (const row of document.querySelectorAll(".grid-dims")) {
+      if (!row.offsetWidth) continue; // hidden on touch screens
       const style = getComputedStyle(row);
       const columns = style.gridTemplateColumns.split(" ").map(parseFloat);
       const cells = columns.map((width) => {
@@ -48,14 +49,29 @@
     dimension.firstElementChild.textContent = margin;
   }
 
-  // The gap above the footer stretches to fill a tall window, so its size has to be measured.
-  function labelLastGap() {
-    const last = document.querySelector(".stack")?.lastElementChild;
-    const previous = last?.previousElementSibling;
-    if (!previous) return;
-    const gap = last.getBoundingClientRect().top - previous.getBoundingClientRect().bottom;
-    last.style.setProperty("--gap", px(gap));
-    last.style.setProperty("--gap-height", `${gap}px`);
+  // How much further down a .centred section starts than the footer is tall, so that CSS can
+  // make up the difference. An open waterfall makes the footer the taller one: then it is none.
+  function centreOnPage() {
+    const section = document.querySelector(".centred");
+    if (!section) return;
+    const page = document.body.getBoundingClientRect();
+    const above = section.querySelector(".wrap").getBoundingClientRect().top - page.top;
+    const below = page.bottom - section.nextElementSibling.getBoundingClientRect().top;
+    section.style.setProperty("--lead", `${Math.max(0, above - below)}px`);
+  }
+
+  // Gaps stretch to fill a tall window, so their sizes have to be measured.
+  function labelGaps() {
+    for (const band of document.querySelectorAll(".band + .band")) {
+      const gap = band.getBoundingClientRect().top - band.previousElementSibling.getBoundingClientRect().bottom;
+      band.style.setProperty("--gap", px(gap));
+      band.style.setProperty("--gap-height", `${gap}px`);
+    }
+    for (const space of document.querySelectorAll(".space")) {
+      const { height } = space.getBoundingClientRect();
+      space.style.setProperty("--size", px(height)); // not --gap, which its least height is made from
+      space.style.visibility = height < 32 ? "hidden" : ""; // too small to hold its number
+    }
   }
 
   function update() {
@@ -63,7 +79,8 @@
     labelTags();
     labelGrids();
     labelMargin();
-    labelLastGap();
+    centreOnPage();
+    labelGaps();
   }
 
   let pending = false;
@@ -74,7 +91,7 @@
   };
 
   update();
-  // Watch each band as well as the page: in a tall window the last gap absorbs a band's change
+  // Watch each band as well as the page: in a tall window the gaps absorb a band's change
   // in height, so the page itself stays the same size.
   const resized = new ResizeObserver(scheduleUpdate);
   addEventListener("resize", scheduleUpdate); // also fires on zoom

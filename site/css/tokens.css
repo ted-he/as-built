@@ -39,3 +39,20 @@
 :root { color-scheme: light dark; }
 :root[data-theme="light"] { color-scheme: light; }
 :root[data-theme="dark"] { color-scheme: dark; }
+
+/* Cursors, as in CAD software: crosshairs with a pickbox, which is filled in over anything
+   clickable. An image can't use the colours above, so each has --schem-ink and a faint --bg
+   outline written into it, once per theme. Everything is on whole pixels: a soft edge looks like
+   a shadow. Browsers restrict cursors over 32 x 32. */
+:root {
+  --cross-light: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='31' height='31' shape-rendering='crispEdges'%3E%3Cpath fill='none' stroke='%23F3F0E6' stroke-width='2' stroke-opacity='.6' d='M15 0h1v11h-1zM15 20h1v11h-1zM0 15h11v1h-11zM20 15h11v1h-11zM11 11h9v9h-9zM12 12v7h7v-7z'/%3E%3Cpath fill='%232E4A33' d='M15 0h1v11h-1zM15 20h1v11h-1zM0 15h11v1h-11zM20 15h11v1h-11zM11 11h9v9h-9zM12 12v7h7v-7z'/%3E%3C/svg%3E") 15 15, crosshair;
+  --cross-light-link: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='31' height='31' shape-rendering='crispEdges'%3E%3Cpath fill='none' stroke='%23F3F0E6' stroke-width='2' stroke-opacity='.6' d='M15 0h1v11h-1zM15 20h1v11h-1zM0 15h11v1h-11zM20 15h11v1h-11zM11 11h9v9h-9z'/%3E%3Cpath fill='%232E4A33' d='M15 0h1v11h-1zM15 20h1v11h-1zM0 15h11v1h-11zM20 15h11v1h-11zM11 11h9v9h-9z'/%3E%3C/svg%3E") 15 15, pointer;
+  --cross-dark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='31' height='31' shape-rendering='crispEdges'%3E%3Cpath fill='none' stroke='%23151A15' stroke-width='2' stroke-opacity='.6' d='M15 0h1v11h-1zM15 20h1v11h-1zM0 15h11v1h-11zM20 15h11v1h-11zM11 11h9v9h-9zM12 12v7h7v-7z'/%3E%3Cpath fill='%23A8B89A' d='M15 0h1v11h-1zM15 20h1v11h-1zM0 15h11v1h-11zM20 15h11v1h-11zM11 11h9v9h-9zM12 12v7h7v-7z'/%3E%3C/svg%3E") 15 15, crosshair;
+  --cross-dark-link: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='31' height='31' shape-rendering='crispEdges'%3E%3Cpath fill='none' stroke='%23151A15' stroke-width='2' stroke-opacity='.6' d='M15 0h1v11h-1zM15 20h1v11h-1zM0 15h11v1h-11zM20 15h11v1h-11zM11 11h9v9h-9z'/%3E%3Cpath fill='%23A8B89A' d='M15 0h1v11h-1zM15 20h1v11h-1zM0 15h11v1h-11zM20 15h11v1h-11zM11 11h9v9h-9z'/%3E%3C/svg%3E") 15 15, pointer;
+  --cursor: var(--cross-light);
+  --cursor-link: var(--cross-light-link);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --cursor: var(--cross-dark); --cursor-link: var(--cross-dark-link); }
+}
+:root[data-theme="dark"] { --cursor: var(--cross-dark); --cursor-link: var(--cross-dark-link); }

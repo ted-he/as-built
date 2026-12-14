@@ -1,7 +1,8 @@
 /* Layout and type. No schematic marks here: those are in schematic.css. */
 
 * { box-sizing: border-box; }
-html { background: var(--bg); }
+html { background: var(--bg); cursor: var(--cursor); }
+a, button { cursor: var(--cursor-link); }
 body {
   margin: 0;
   min-height: 100vh;
@@ -28,9 +29,25 @@ a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 }
 .stack > * { position: relative; background: var(--bg); }
 /* When the content is shorter than the window, the page still fills it: the gap above the
-   footer takes up the slack (schematic.js measures it for its label). */
+   footer takes up the slack. */
 .stack { flex: 1 0 auto; }
 .stack > :last-child { margin-top: auto; }
+
+/* A page with a single .centred section: it reaches from its own rule to the footer's, with no
+   gap after it, and holds the slack itself, in .spaces above and below what it says. What it
+   says is centred on the page: the lower space is larger by --lead, which is how much more of
+   the page is taken up above the section than below it (measured by schematic.js).
+   Once that fills the page the upper one is gone and the lower one is an ordinary gap. */
+.centred { flex: 1 0 auto; display: flex; flex-direction: column; margin-bottom: calc(var(--gap) * -1px); }
+.centred > .wrap {
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+  width: min(var(--column-max), 100% - 2 * var(--column-inset));
+  padding: 0;
+}
+.space { position: relative; flex: 1 1 0; margin-bottom: 36px; }
+.space:last-child { flex-basis: var(--lead, 0px); min-height: calc(var(--gap) * 1px); margin: 36px 0 0; }
 
 .wrap { position: relative; max-width: var(--column-max); margin: 0 auto; }
 @media (max-width: 1168px) { .wrap { margin: 0 var(--column-inset); } }
@@ -145,6 +162,8 @@ a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 .prose .footnote hr { margin: 40px 0 0; }
 .prose sup { line-height: 0; }
 
+.statement { max-width: 840px; font-size: 26px; line-height: 1.5; }
+
 /* About: a large, very faint brushed 和, fixed to the middle of the window while the page
    scrolls. It lies over every band, so none of them cuts it off; at this strength the text
    under it is unaffected. */
@@ -206,7 +225,6 @@ a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
   border: 0;
   padding: 0;
   text-decoration: underline;
-  cursor: pointer;
 }
 .text-button:hover { color: var(--accent-hover); }
 .text-button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
@@ -222,6 +240,7 @@ a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 @media (max-width: 760px) {
   .section-head { gap: 12px; }
   .section-head h1 { font-size: 32px; }
+  .statement { font-size: 21px; }
   .waterfall { --file: 104px; --size: 52px; --tip: 0px; }
   .grid, .grid-dims { grid-template-columns: minmax(0, 1fr); }
   .hero h1 { font-size: 52px; }

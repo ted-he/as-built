@@ -17,6 +17,7 @@
   // rows that hold several things from the outside.
   const containers = ".details, .wrap";
   const rows = ".section-head, .card-meta";
+  const overlay = ".grid-dims, .space"; // dimensions that are there already
 
   const layer = document.createElement("div");
   layer.className = "inspect-layer";
@@ -38,14 +39,17 @@
   layer.append(box);
   document.body.append(layer);
 
+  const stub = 6; // px of line that must be left on each side of a number
+  const overlaps = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+
   let target = null;
 
   // The nearest edge on each side of `rect`, looking straight out from (x, y): that of other
   // content, or the inside of whatever contains the target.
-  function neighbours(rect, x, y, upX) {
+  function neighbours(rect, x, y) {
     const near = { left: -Infinity, right: Infinity, up: -Infinity, down: Infinity };
     const measured = { up: false, down: false };
-    for (const other of document.querySelectorAll(`${content}, ${containers}, ${rows}, .grid-dims`)) {
+    for (const other of document.querySelectorAll(`${content}, ${containers}, ${rows}, ${overlay}`)) {
       if (other === target || target.contains(other)) continue;
       const r = other.getBoundingClientRect();
       if (!r.width || !r.height) continue;
@@ -62,47 +66,53 @@
         if (r.right <= rect.left + 1) near.left = Math.max(near.left, r.right);
         if (r.left >= rect.right - 1) near.right = Math.min(near.right, r.left);
       }
-      if (r.left <= upX && upX <= r.right && r.bottom <= rect.top + 1 && r.bottom > near.up) {
+      if (r.left <= x && x <= r.right && r.bottom <= rect.top + 1 && r.bottom > near.up) {
         near.up = r.bottom;
-        measured.up = other.matches(".grid-dims");
+        measured.up = other.matches(overlay);
       }
       if (r.left <= x && x <= r.right && r.top >= rect.bottom - 1 && r.top < near.down) {
         near.down = r.top;
-        measured.down = other.matches(".grid-dims");
+        measured.down = other.matches(overlay);
       }
     }
-    // A grid's own dimensions are in the way: leave that side to them.
+    // The overlay already measures that side: leave it alone.
     if (measured.up) near.up = rect.top;
     if (measured.down) near.down = rect.bottom;
     return near;
   }
 
+  // A distance is left out where its number wouldn't fit inside the line, or where the two of
+  // them would run into the name label.
   function drawDistances(rect) {
     const x = rect.left + rect.width / 2;
     const y = rect.top + rect.height / 2;
-    // The name label sits on the top left, so the upward one keeps clear of it.
+    const near = neighbours(rect, x, y);
     const tag = label.getBoundingClientRect();
-    const upX = x > tag.left - 12 && x < tag.right + 12 ? tag.right + 12 : x;
-    const near = neighbours(rect, x, y, upX);
     const distance = {
       left: rect.left - near.left,
       right: near.right - rect.right,
-      up: upX < rect.right ? rect.top - near.up : 0,
+      up: rect.top - near.up,
       down: near.down - rect.bottom,
     };
     for (const [side, dim] of Object.entries(dims)) {
       const length = distance[side];
-      dim.hidden = !(length >= 4 && length < Infinity);
+      dim.hidden = !(length > 0 && length < Infinity);
       if (dim.hidden) continue;
       const across = side === "left" || side === "right";
+      const number = dim.firstChild;
+      number.textContent = Math.round(length);
+      const room = length - 2 * stub;
+      if ((across ? number.offsetWidth : number.offsetHeight) > room) {
+        dim.hidden = true;
+        continue;
+      }
       dim.style.setProperty(across ? "width" : "height", `${length}px`);
-      dim.classList.toggle("short", length < (across ? 48 : 32));
-      dim.firstChild.textContent = Math.round(length);
       // From the box's own corner, less its border, with the line itself on the midpoint.
       const from = { left: -length, right: rect.width, up: -length, down: rect.height }[side];
-      const middle = { left: rect.height / 2, right: rect.height / 2, up: upX - rect.left, down: rect.width / 2 }[side];
+      const middle = across ? rect.height / 2 : rect.width / 2;
       dim.style.setProperty(across ? "left" : "top", `calc(${from}px - var(--line))`);
       dim.style.setProperty(across ? "top" : "left", `calc(${middle}px - var(--line) - var(--arm))`);
+      dim.hidden = [dim, number].some((part) => overlaps(part.getBoundingClientRect(), tag));
     }
   }
 
@@ -124,7 +134,7 @@
 
   const resized = new ResizeObserver(draw);
 
-  // Follows the cursor immediately; CSS fades the box in and out when it appears or leaves.
+  // Follows the cursor immediately; CSS fades the box out when it leaves.
   function inspect(next) {
     if (next === target) return;
     resized.disconnect();
