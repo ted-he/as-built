@@ -84,8 +84,8 @@ tags = ["C++"]
 
 [[projects]]
 timestamp = "2024"
-title = "RISC-V Compiler"
-text = "Compiles a subset of C to machine code. Implements a collection of optimizations for 70% smaller binaries (w.r.t. naive)."
+title = "RISC-V compiler"
+text = "Compiler for a subset of C. Implements a collection of optimizations for 70% smaller binaries (w.r.t. naive)."
 tags = ["C++"]
 
 # ---------------------------------------------------------------------------
@@ -106,7 +106,7 @@ tags = ["OCaml"]
 [[work]]
 timestamp = "01/2026 - 04/2026"
 title = "Databricks"
-text = "Unified Delta Lake commit APIs into a more powerful and expressive single path."
+text = "Unified Delta Lake commit APIs into a single more powerful and expressive path."
 tags = ["Scala", "Protobuf"]
 
 [[work]]
