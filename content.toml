@@ -77,6 +77,12 @@ text = "{commit}"
 # ---------------------------------------------------------------------------
 
 [[projects]]
+timestamp = "2026"
+title = "as-built"
+text = "Personal website. Anything but studying for finals."
+tags = ["JavaScript"]
+
+[[projects]]
 timestamp = "2025"
 title = "Remote file system"
 text = "AFS-like server and client with FUSE. Implements lease-based caching and mutual exclusion across clients."
