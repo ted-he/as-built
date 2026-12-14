@@ -56,7 +56,7 @@ a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 .header-row { min-height: 72px; display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap; }
 .site-name { font-weight: 600; font-size: 16px; text-decoration: none; color: var(--ink); }
 .nav { display: flex; align-items: center; gap: 28px; font-size: 15px; flex-wrap: wrap; }
-.nav a { text-decoration: none; padding: 12px 0; color: light-dark(var(--muted), var(--accent)); }
+.nav a { text-decoration: none; padding: 12px 0; color: var(--muted); }
 .nav a:is(:hover, [aria-current]) { color: var(--ink); }
 
 /* Hero */
@@ -174,7 +174,7 @@ a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
   left: 50%;
   width: min(740px, 100vw - 2 * var(--column-inset), 90svh);
   transform: translate(-50%, -50%);
-  fill: light-dark(rgba(46, 74, 51, 0.0234), rgba(168, 184, 154, 0.0165));
+  fill: light-dark(rgba(79, 94, 80, 0.0268), rgba(210, 215, 198, 0.013));
   pointer-events: none;
 }
 

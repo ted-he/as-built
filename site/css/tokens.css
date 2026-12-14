@@ -16,24 +16,27 @@
   --column-max: 1120px;
   --column-inset: 24px;
 
+  /* Both themes are built on three colours: cozy white #FBF9F8, milky sage #D2D7C6 and forest
+     green #4F5E50. Light: white page, sage borders and tags, green links and schematic lines.
+     Dark: white text, sage links and lines, green tags, on a much darker shade of the green. */
   /* Colours: light-dark(light value, dark value). Which one applies follows color-scheme:
      the system setting by default, or the visitor's choice from the footer toggle. */
-  --bg:           light-dark(#F3F0E6, #151A15);
-  --surface:      light-dark(#FAF8F2, #1C231C);
-  --border:       light-dark(#C9D2BC, #2E3A2C);
-  --ink:          light-dark(#1F2A1F, #E9E6DA);
-  --body:         light-dark(#3B4A37, #C4CBB8);
-  --muted:        light-dark(#5B6656, #8F9A86);
-  --accent:       light-dark(#2E4A33, #A8B89A);
-  --accent-hover: light-dark(#1B2E1F, #C9D6B6);
-  --tag-bg:       light-dark(#DCE3D0, #2A3828);
-  --tag-ink:      light-dark(#2E4A33, #C9D6B6);
-  --row-rule:     light-dark(#D3D9C6, #2A3328);
-  --schem-rule:   light-dark(rgba(46, 74, 51, 0.28), rgba(168, 184, 154, 0.20));
-  --schem-guide:  light-dark(rgba(46, 74, 51, 0.364), rgba(168, 184, 154, 0.26)); /* hover guides: --schem-rule + 30% */
-  --schem-hatch:  light-dark(rgba(46, 74, 51, 0.16), rgba(168, 184, 154, 0.12));
-  --schem-dash:   light-dark(rgba(46, 74, 51, 0.6), rgba(168, 184, 154, 0.45));
-  --schem-ink:    light-dark(#2E4A33, #A8B89A);
+  --bg:           light-dark(#FBF9F8, #181C18);
+  --surface:      light-dark(#FFFFFF, #202620);
+  --border:       light-dark(#D2D7C6, #39443A);
+  --ink:          light-dark(#1F2A1F, #FBF9F8);
+  --body:         light-dark(#3B4A37, #C6CABF);
+  --muted:        light-dark(#5B6656, #98A192);
+  --accent:       light-dark(#4F5E50, #D2D7C6);
+  --accent-hover: light-dark(#37443A, #FBF9F8);
+  --tag-bg:       light-dark(#D2D7C6, #4F5E50);
+  --tag-ink:      light-dark(#4F5E50, #D2D7C6);
+  --row-rule:     light-dark(#D2D7C6, #313A32);
+  --schem-rule:   light-dark(rgba(79, 94, 80, 0.32), rgba(210, 215, 198, 0.16));
+  --schem-guide:  light-dark(rgba(79, 94, 80, 0.416), rgba(210, 215, 198, 0.208)); /* hover guides: --schem-rule + 30% */
+  --schem-hatch:  light-dark(rgba(79, 94, 80, 0.18), rgba(210, 215, 198, 0.095));
+  --schem-dash:   light-dark(rgba(79, 94, 80, 0.69), rgba(210, 215, 198, 0.36));
+  --schem-ink:    light-dark(#4F5E50, #D2D7C6);
 }
 
 :root { color-scheme: light dark; }
@@ -45,10 +48,10 @@
    outline written into it, once per theme. Everything is on whole pixels: a soft edge looks like
    a shadow. Browsers restrict cursors over 32 x 32. */
 :root {
-  --cross-light: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='31' height='31' shape-rendering='crispEdges'%3E%3Cpath fill='none' stroke='%23F3F0E6' stroke-width='2' stroke-opacity='.6' d='M15 0h1v11h-1zM15 20h1v11h-1zM0 15h11v1h-11zM20 15h11v1h-11zM11 11h9v9h-9zM12 12v7h7v-7z'/%3E%3Cpath fill='%232E4A33' d='M15 0h1v11h-1zM15 20h1v11h-1zM0 15h11v1h-11zM20 15h11v1h-11zM11 11h9v9h-9zM12 12v7h7v-7z'/%3E%3C/svg%3E") 15 15, crosshair;
-  --cross-light-link: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='31' height='31' shape-rendering='crispEdges'%3E%3Cpath fill='none' stroke='%23F3F0E6' stroke-width='2' stroke-opacity='.6' d='M15 0h1v11h-1zM15 20h1v11h-1zM0 15h11v1h-11zM20 15h11v1h-11zM11 11h9v9h-9z'/%3E%3Cpath fill='%232E4A33' d='M15 0h1v11h-1zM15 20h1v11h-1zM0 15h11v1h-11zM20 15h11v1h-11zM11 11h9v9h-9z'/%3E%3C/svg%3E") 15 15, pointer;
-  --cross-dark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='31' height='31' shape-rendering='crispEdges'%3E%3Cpath fill='none' stroke='%23151A15' stroke-width='2' stroke-opacity='.6' d='M15 0h1v11h-1zM15 20h1v11h-1zM0 15h11v1h-11zM20 15h11v1h-11zM11 11h9v9h-9zM12 12v7h7v-7z'/%3E%3Cpath fill='%23A8B89A' d='M15 0h1v11h-1zM15 20h1v11h-1zM0 15h11v1h-11zM20 15h11v1h-11zM11 11h9v9h-9zM12 12v7h7v-7z'/%3E%3C/svg%3E") 15 15, crosshair;
-  --cross-dark-link: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='31' height='31' shape-rendering='crispEdges'%3E%3Cpath fill='none' stroke='%23151A15' stroke-width='2' stroke-opacity='.6' d='M15 0h1v11h-1zM15 20h1v11h-1zM0 15h11v1h-11zM20 15h11v1h-11zM11 11h9v9h-9z'/%3E%3Cpath fill='%23A8B89A' d='M15 0h1v11h-1zM15 20h1v11h-1zM0 15h11v1h-11zM20 15h11v1h-11zM11 11h9v9h-9z'/%3E%3C/svg%3E") 15 15, pointer;
+  --cross-light: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='31' height='31' shape-rendering='crispEdges'%3E%3Cpath fill='none' stroke='%23FBF9F8' stroke-width='2' stroke-opacity='.6' d='M15 0h1v11h-1zM15 20h1v11h-1zM0 15h11v1h-11zM20 15h11v1h-11zM11 11h9v9h-9zM12 12v7h7v-7z'/%3E%3Cpath fill='%234F5E50' d='M15 0h1v11h-1zM15 20h1v11h-1zM0 15h11v1h-11zM20 15h11v1h-11zM11 11h9v9h-9zM12 12v7h7v-7z'/%3E%3C/svg%3E") 15 15, crosshair;
+  --cross-light-link: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='31' height='31' shape-rendering='crispEdges'%3E%3Cpath fill='none' stroke='%23FBF9F8' stroke-width='2' stroke-opacity='.6' d='M15 0h1v11h-1zM15 20h1v11h-1zM0 15h11v1h-11zM20 15h11v1h-11zM11 11h9v9h-9z'/%3E%3Cpath fill='%234F5E50' d='M15 0h1v11h-1zM15 20h1v11h-1zM0 15h11v1h-11zM20 15h11v1h-11zM11 11h9v9h-9z'/%3E%3C/svg%3E") 15 15, pointer;
+  --cross-dark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='31' height='31' shape-rendering='crispEdges'%3E%3Cpath fill='none' stroke='%23181C18' stroke-width='2' stroke-opacity='.6' d='M15 0h1v11h-1zM15 20h1v11h-1zM0 15h11v1h-11zM20 15h11v1h-11zM11 11h9v9h-9zM12 12v7h7v-7z'/%3E%3Cpath fill='%23D2D7C6' d='M15 0h1v11h-1zM15 20h1v11h-1zM0 15h11v1h-11zM20 15h11v1h-11zM11 11h9v9h-9zM12 12v7h7v-7z'/%3E%3C/svg%3E") 15 15, crosshair;
+  --cross-dark-link: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='31' height='31' shape-rendering='crispEdges'%3E%3Cpath fill='none' stroke='%23181C18' stroke-width='2' stroke-opacity='.6' d='M15 0h1v11h-1zM15 20h1v11h-1zM0 15h11v1h-11zM20 15h11v1h-11zM11 11h9v9h-9z'/%3E%3Cpath fill='%23D2D7C6' d='M15 0h1v11h-1zM15 20h1v11h-1zM0 15h11v1h-11zM20 15h11v1h-11zM11 11h9v9h-9z'/%3E%3C/svg%3E") 15 15, pointer;
   --cursor: var(--cross-light);
   --cursor-link: var(--cross-light-link);
 }
