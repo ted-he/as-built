@@ -144,18 +144,18 @@ def empty(message: str) -> str:
     return f'      <p class="empty">{message}</p>'
 
 
-def render_details(items: list[dict]) -> str:
-    """The title block beside the intro."""
+def render_details(items: list[dict], key: str = "details", class_: str = "details") -> str:
+    """A box of labelled rows: the details beside the intro, and the about page's title block."""
     if not items:
         return ""
     cells = []
     for i, item in enumerate(items):
-        text = need(item, "text", "details", i)
+        text = need(item, "text", key, i)
         if item.get("link"):
             text = f'<a href="{esc(item["link"])}">{text}</a>'
-        label = need(item, "label", "details", i).upper()
+        label = need(item, "label", key, i).upper()
         cells.append(f'        <div class="detail"><dt>{label}</dt><dd>{text}</dd></div>')
-    return '      <dl class="details">\n' + "\n".join(cells) + "\n      </dl>"
+    return '      <dl class="' + class_ + '">\n' + "\n".join(cells) + "\n      </dl>"
 
 
 def render_cards(id_: str, heading: str, items: list[dict]) -> str:
@@ -263,7 +263,18 @@ def pages(content: dict) -> dict[str, str]:
     # While there is only a little to say, the about page says it in larger type.
     about_text = ABOUT.read_text()
     prose = "prose statement" if len(about_text.split()) < STATEMENT_WORDS else "prose"
-    about = fill("about", margin=MARGIN, prose=prose, body=to_html(about_text))
+    title_block = [
+        item | {"text": item["text"].replace("{commit}", commit)}
+        for item in content.get("title_block", [])
+        if item.get("text")
+    ]
+    about = fill(
+        "about",
+        margin=MARGIN,
+        prose=prose,
+        body=to_html(about_text),
+        title_block=render_details(title_block, "title_block", "details title-block"),
+    )
     built["about/index.html"] = page(about, root="../", slug="about", heading="About")
     for post in content["writing"]:
         body = fill(

@@ -124,6 +124,9 @@
 @media (max-width: 760px) {
   .space { --gap-x: calc(100% - 28px); }
   .space::after { padding-left: calc(100% - 56px); background-position: right 15px center, 0 0; }
+  /* the title block is as wide as the column here, and would cover the number */
+  .space:has(.title-block)::before { display: none; }
+  .space:has(.title-block)::after { content: ""; background: var(--hatch); }
 }
 
 /* A dimension: a line with a tick at each end and its length in a <b>. dim-x measures across,

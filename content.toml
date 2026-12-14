@@ -35,6 +35,31 @@ text = "linkedin.com/in/ted-he"
 link = "https://www.linkedin.com/in/ted-he"
 
 # ---------------------------------------------------------------------------
+# Title block: the box on the about page, like the one in the corner of a drawing. Same fields
+# as [[details]]. A row whose text is empty is left out, and {commit} becomes the build's hash.
+# ---------------------------------------------------------------------------
+
+[[title_block]]
+label = "Drawing"
+text = "Theodore He"
+
+[[title_block]]
+label = "Status"
+text = "Under construction"
+
+[[title_block]]
+label = "Designed by"
+text = "HJ, LDH"
+
+[[title_block]]
+label = "Built by"
+text = "T. He"
+
+[[title_block]]
+label = "Revision"
+text = "{commit}"
+
+# ---------------------------------------------------------------------------
 # Projects: one [[projects]] block per project. Shown in the order written here.
 # Same fields as [[work]] below:
 #   timestamp  when it was, above the title; any text  (required)

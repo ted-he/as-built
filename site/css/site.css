@@ -162,6 +162,25 @@ a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 .prose .footnote hr { margin: 40px 0 0; }
 .prose sup { line-height: 0; }
 
+/* The about page's title block is built into the corner of the frame, as on a drawing: the
+   column edge and the footer's rule are its right and bottom sides. It has the same lines. */
+.space > .title-block { /* outranks the overlay's position for .details */
+  position: absolute;
+  z-index: 1;
+  right: 0;
+  bottom: 0;
+  width: 264px;
+  background: var(--bg);
+  border: solid var(--schem-rule);
+  border-width: 1px 0 0 1px;
+}
+.title-block .detail { grid-template-columns: 96px minmax(0, 1fr); }
+.title-block .detail + .detail { border-color: var(--schem-rule); }
+/* Where the text could reach it, the space it stands in is at least as tall as it is */
+@media (max-width: 1168px) {
+  .space:has(.title-block) { display: flex; flex-direction: column; justify-content: end; align-items: end; min-height: auto; }
+  .space > .title-block { position: relative; }
+}
 .statement { max-width: 840px; font-size: 26px; line-height: 1.5; }
 
 /* About: a large, very faint brushed 和, fixed to the middle of the window while the page
@@ -246,6 +265,7 @@ a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
   .hero h1 { font-size: 52px; }
   .hero .lede { font-size: 19px; }
   .hero-row { grid-template-columns: minmax(0, 1fr); }
+  .space > .title-block { width: 100%; border-left: 0; }
   .hero-text { grid-column: auto; }
   .post { grid-template-columns: minmax(0, 1fr); gap: 4px; padding: 12px 0; }
 }
