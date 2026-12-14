@@ -1,0 +1,37 @@
+# Made-up photos for judging how the photography page looks when it has content. Together with
+# sample/writing/, only used by `python3 build.py --sample`; never part of the real site.
+
+[[photos]]
+src = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Crect width='1200' height='800' fill='%236B7F62'/%3E%3C/svg%3E"
+alt = "Sample photo: a plain green rectangle"
+caption = "SAMPLE · 35mm · f/2 · 1/250s"
+width = 1200
+height = 800
+
+[[photos]]
+src = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Crect width='1200' height='800' fill='%238C9A7B'/%3E%3C/svg%3E"
+alt = "Sample photo: a plain green rectangle"
+caption = "SAMPLE · 50mm · f/2 · 1/500s"
+width = 1200
+height = 800
+
+[[photos]]
+src = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Crect width='1200' height='800' fill='%234F6650'/%3E%3C/svg%3E"
+alt = "Sample photo: a plain green rectangle"
+caption = "SAMPLE · 28mm · f/2 · 1/60s"
+width = 1200
+height = 800
+
+[[photos]]
+src = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Crect width='1200' height='800' fill='%23A3AE8F'/%3E%3C/svg%3E"
+alt = "Sample photo: a plain green rectangle"
+caption = "SAMPLE · 35mm · f/2 · 1/125s"
+width = 1200
+height = 800
+
+[[photos]]
+src = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Crect width='1200' height='800' fill='%235E7466'/%3E%3C/svg%3E"
+alt = "Sample photo: a plain green rectangle"
+caption = "SAMPLE · 85mm · f/2 · 1/1000s"
+width = 1200
+height = 800

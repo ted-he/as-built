@@ -5,11 +5,14 @@ html { background: var(--bg); }
 body {
   margin: 0;
   min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
   background: var(--bg);
   color: var(--ink);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
-  padding-top: 24px; /* room for the header's tag above its top rule */
+  padding: 24px 0; /* room for the header's tag above its top rule, and the same below the last */
 }
 a { color: var(--accent); }
 a:hover { color: var(--accent-hover); }
@@ -19,41 +22,57 @@ a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 
 /* One flex column for every band; the space between bands is only this gap. */
 .stack {
-  --column: min(var(--column-max), 100% - 2 * var(--column-inset));
   display: flex;
   flex-direction: column;
   gap: calc(var(--gap) * 1px);
 }
 .stack > * { position: relative; background: var(--bg); }
+/* When the content is shorter than the window, the page still fills it: the gap above the
+   footer takes up the slack (schematic.js measures it for its label). */
+.stack { flex: 1 0 auto; }
+.stack > :last-child { margin-top: auto; }
 
 .wrap { position: relative; max-width: var(--column-max); margin: 0 auto; }
 @media (max-width: 1168px) { .wrap { margin: 0 var(--column-inset); } }
-
-/* Sections with no entries are removed entirely, so the flex gap closes up. */
-.optional:not(:has(.entry)) { display: none; }
-body:not(:has(#photos .entry)) .nav a[href="#photos"],
-body:not(:has(#writing .entry)) .nav a[href="#writing"] { display: none; }
 
 /* Header */
 .header-row { min-height: 72px; display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap; }
 .site-name { font-weight: 600; font-size: 16px; text-decoration: none; color: var(--ink); }
 .nav { display: flex; align-items: center; gap: 28px; font-size: 15px; flex-wrap: wrap; }
-.nav a { text-decoration: none; padding: 12px 0; }
+.nav a { text-decoration: none; padding: 12px 0; color: light-dark(var(--muted), var(--accent)); }
+.nav a:is(:hover, [aria-current]) { color: var(--ink); }
 
 /* Hero */
-.hero { padding: 40px 0 8px; }
+.hero { padding: 40px 0; }
 .hero h1 { margin: 0; font-size: 84px; line-height: 1; font-weight: 500; letter-spacing: -0.03em; }
 .hero .lede { margin: 24px 0 0; max-width: 680px; font-size: 22px; line-height: 1.45; color: var(--body); }
 .hero .meta { margin: 20px 0 0; font: 400 13px var(--font-mono); color: var(--muted); }
 
+/* Title block: sits in the last of the .grid's three columns, level with the end of the intro */
+.hero-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)) minmax(264px, 1fr); gap: 24px; align-items: end; }
+.hero-text { grid-column: span 2; }
+.details { margin: 0; background: var(--surface); border: 1px solid var(--border); }
+.detail { display: grid; grid-template-columns: 72px minmax(0, 1fr); align-items: baseline; padding: 5px 12px; }
+.detail + .detail { border-top: 1px solid var(--border); }
+.detail dt { font: 400 12px var(--font-mono); color: var(--muted); }
+.detail dd { margin: 0; font-size: 14px; overflow-wrap: anywhere; }
+.detail a:not(:hover) { text-decoration: none; }
+
 /* Sections */
 .section { padding: 32px 0 40px; }
-.section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
-.section-head h2 { margin: 0; font-size: 28px; font-weight: 500; letter-spacing: -0.01em; }
+/* The entry count is an overlay label: it shares the heading's row and baseline, but takes no room */
+.section-head { display: grid; align-items: baseline; }
+.section-head > * { grid-area: 1 / 1; }
+.entries { justify-self: end; }
+.post-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
+.section-head :is(h1, h2) { margin: 0; font-size: 28px; font-weight: 500; letter-spacing: -0.01em; }
+.section-head h1 { font-size: 44px; line-height: 1.2; letter-spacing: -0.02em; } /* a page's own title */
+.section-head .count { white-space: nowrap; }
 .section-head .count, .section-head a { font: 400 13px var(--font-mono); color: var(--muted); }
 .section-head a { color: var(--accent); }
 
-.grid { margin-top: 16px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+.grid, .grid-dims { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+.grid { margin-top: 16px; }
 
 /* Project cards */
 .card {
@@ -73,8 +92,10 @@ body:not(:has(#writing .entry)) .nav a[href="#writing"] { display: none; }
 
 /* Photos */
 .photo { margin: 0; display: flex; flex-direction: column; gap: 10px; background: var(--bg); }
-.photo img { display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: cover; }
+.photo img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; }
 .photo figcaption { font: 400 12px var(--font-mono); color: var(--muted); }
+
+.empty { margin: 16px 0 0; font-size: 15px; color: var(--muted); }
 
 /* Writing */
 .posts { margin: 16px 0 0; padding: 0; list-style: none; }
@@ -91,14 +112,121 @@ body:not(:has(#writing .entry)) .nav a[href="#writing"] { display: none; }
 .post time, .post .length { font: 400 13px var(--font-mono); color: var(--muted); }
 .post .title { font-size: 17px; }
 
+/* A post: its title, then whatever Markdown produced */
+.post-head { flex-wrap: wrap; }
+.post-head h1 { max-width: 840px; text-wrap: balance; }
+.post-head p { margin: 0; }
+.prose { max-width: 680px; margin-top: 24px; font-size: 17px; line-height: 1.65; color: var(--body); overflow-wrap: break-word; }
+.prose > * { margin: 20px 0 0; }
+.prose > :first-child { margin-top: 0; }
+.prose :is(h2, h3, h4) { color: var(--ink); font-weight: 600; line-height: 1.3; }
+.prose h2 { margin-top: 44px; font-size: 24px; }
+.prose h3 { margin-top: 32px; font-size: 19px; }
+.prose h4 { margin-top: 28px; font-size: 17px; }
+.prose :is(h2, h3, h4) + * { margin-top: 10px; }
+.prose strong { color: var(--ink); font-weight: 600; }
+.prose a { text-underline-offset: 3px; }
+.prose :is(ul, ol) { padding-left: 24px; }
+.prose li { margin-top: 6px; }
+.prose li > :is(ul, ol, p) { margin: 6px 0 0; }
+.prose li::marker { color: var(--muted); }
+.prose code { font: 400 0.86em var(--font-mono); background: var(--tag-bg); color: var(--tag-ink); padding: 2px 5px; }
+.prose pre code { display: block; padding: 16px; overflow-x: auto; font-size: 13.5px; line-height: 1.6; background: var(--surface); color: var(--ink); border: 1px solid var(--border); }
+.prose blockquote { padding-left: 23px; box-shadow: inset 3px 0 var(--border); color: var(--muted); }
+.prose blockquote > * { margin: 12px 0 0; }
+.prose blockquote > :first-child { margin-top: 0; }
+.prose img { display: block; max-width: 100%; height: auto; }
+.prose hr { border: 0; border-top: 1px solid var(--border); margin-top: 40px; }
+.prose hr + * { margin-top: 40px; }
+.prose table { border-collapse: collapse; font-size: 15px; line-height: 1.5; }
+.prose :is(th, td) { padding: 8px 24px 8px 0; border-bottom: 1px solid var(--row-rule); text-align: left; vertical-align: top; }
+.prose th { font: 400 12px var(--font-mono); color: var(--muted); }
+.prose .footnote { font-size: 14px; color: var(--muted); }
+.prose .footnote hr { margin: 40px 0 0; }
+.prose sup { line-height: 0; }
+
+/* About: a large, very faint brushed 和, fixed to the middle of the window while the page
+   scrolls. It lies over every band, so none of them cuts it off; at this strength the text
+   under it is unaffected. */
+.about-he {
+  position: fixed;
+  z-index: 1;
+  top: 50%;
+  left: 50%;
+  width: min(740px, 100vw - 2 * var(--column-inset), 90svh);
+  transform: translate(-50%, -50%);
+  fill: light-dark(rgba(46, 74, 51, 0.0234), rgba(168, 184, 154, 0.0165));
+  pointer-events: none;
+}
+
 /* Footer */
 .footer-row { padding: 24px 0 40px; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
 .status { font: 400 12px var(--font-mono); color: var(--muted); }
-.links { display: flex; gap: 20px; font-size: 15px; }
 
+/* Page load waterfall, opened from the request count. Three columns: file, bar, size. */
+.waterfall {
+  --file: 120px;
+  --size: 64px;
+  --tip: var(--file);
+  flex: 0 0 100%;
+  font: 400 11px/18px var(--font-mono);
+  color: var(--muted);
+}
+.waterfall[hidden] { display: none; }
+/* Room for the axis above the rows and the two milestones below */
+.wf-body { position: relative; padding: 24px 0 36px; }
+.wf-rows { margin: 0; padding: 0; list-style: none; }
+.wf-row { position: relative; display: grid; grid-template-columns: var(--file) minmax(0, 1fr) var(--size); }
+.wf-row:hover { color: var(--ink); background: var(--surface); }
+.wf-file { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; padding-right: 8px; }
+.wf-size { text-align: right; }
+.wf-bar { position: absolute; top: 5px; height: 8px; min-width: 2px; box-sizing: border-box; display: flex; }
+.wf-track { position: relative; }
+.wf-wait, .wf-key-wait { background: var(--schem-guide); }
+.wf-load, .wf-key-load { background: var(--schem-ink); }
+.wf-load { flex: 1; min-width: 2px; }
+.wf-cached .wf-bar, .wf-key-cached { border: 1px solid var(--schem-ink); }
+.wf-cached .wf-bar { min-width: 4px; }
+.wf-plot { position: absolute; top: 0; bottom: 0; left: var(--file); right: var(--size); pointer-events: none; }
+.wf-tick { position: absolute; top: 18px; bottom: 36px; border-left: 1px solid var(--schem-hatch); }
+.wf-tick span { position: absolute; bottom: 100%; transform: translateX(-50%); white-space: nowrap; }
+.wf-mark { position: absolute; top: 18px; bottom: 18px; border-left: 1px dashed var(--schem-dash); color: var(--ink); }
+.wf-mark + .wf-mark { bottom: 0; }
+.wf-mark span { position: absolute; bottom: 0; right: 7px; white-space: nowrap; }
+/* Invisible rather than removed, so screen readers still get the timings */
+.wf-tip { opacity: 0; pointer-events: none; position: absolute; z-index: 1; bottom: 100%; left: var(--tip); padding: 0 6px; background: var(--schem-ink); color: var(--bg); white-space: nowrap; }
+.wf-row:hover .wf-tip { opacity: 1; }
+.wf-legend { display: flex; flex-wrap: wrap; gap: 0 20px; margin: 0; }
+.wf-legend i { display: inline-block; width: 16px; height: 8px; margin-right: 6px; box-sizing: border-box; }
+
+.text-button {
+  font: inherit;
+  color: var(--accent);
+  background: none;
+  border: 0;
+  padding: 0;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.text-button:hover { color: var(--accent-hover); }
+.text-button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+@media (max-width: 480px) {
+  .nav { gap: 16px; }
+}
+/* Too narrow for the title and links side by side */
+@media (max-width: 400px) {
+  .header-row { padding: 20px 0 4px; gap: 4px; }
+  .nav { width: 100%; justify-content: space-between; }
+}
 @media (max-width: 760px) {
-  .grid { grid-template-columns: minmax(0, 1fr); }
+  .section-head { gap: 12px; }
+  .section-head h1 { font-size: 32px; }
+  .waterfall { --file: 104px; --size: 52px; --tip: 0px; }
+  .grid, .grid-dims { grid-template-columns: minmax(0, 1fr); }
   .hero h1 { font-size: 52px; }
   .hero .lede { font-size: 19px; }
+  .hero-row { grid-template-columns: minmax(0, 1fr); }
+  .hero-text { grid-column: auto; }
   .post { grid-template-columns: minmax(0, 1fr); gap: 4px; padding: 12px 0; }
 }

@@ -23,14 +23,21 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Stamp the commit hash into the footer
-        run: sed -i "s/__COMMIT__/${GITHUB_SHA::7}/" site/index.html
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install what the build needs
+        run: pip install -r requirements.txt
+
+      - name: Build the site
+        run: python build.py
 
       - uses: actions/configure-pages@v5
 
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: site
+          path: _site
 
       - id: deployment
         uses: actions/deploy-pages@v4

@@ -7,8 +7,6 @@
 @font-face { font-family: "IBM Plex Mono"; font-weight: 500; font-display: swap; src: url("../fonts/ibm-plex-mono-latin-500-normal.woff2") format("woff2"); }
 
 :root {
-  color-scheme: light dark;
-
   --font-sans: "IBM Plex Sans", system-ui, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, monospace;
 
@@ -18,40 +16,26 @@
   --column-max: 1120px;
   --column-inset: 24px;
 
-  /* Light: cozy white / milky sage / forest green */
-  --bg: #F3F0E6;
-  --surface: #FAF8F2;
-  --border: #C9D2BC;
-  --ink: #1F2A1F;
-  --body: #3B4A37;
-  --muted: #5B6656;
-  --accent: #2E4A33;
-  --accent-hover: #1B2E1F;
-  --tag-bg: #DCE3D0;
-  --tag-ink: #2E4A33;
-  --row-rule: #D3D9C6;
-  --schem-rule: rgba(46, 74, 51, 0.28);
-  --schem-hatch: rgba(46, 74, 51, 0.16);
-  --schem-dash: rgba(46, 74, 51, 0.6);
-  --schem-ink: #2E4A33;
+  /* Colours: light-dark(light value, dark value). Which one applies follows color-scheme:
+     the system setting by default, or the visitor's choice from the footer toggle. */
+  --bg:           light-dark(#F3F0E6, #151A15);
+  --surface:      light-dark(#FAF8F2, #1C231C);
+  --border:       light-dark(#C9D2BC, #2E3A2C);
+  --ink:          light-dark(#1F2A1F, #E9E6DA);
+  --body:         light-dark(#3B4A37, #C4CBB8);
+  --muted:        light-dark(#5B6656, #8F9A86);
+  --accent:       light-dark(#2E4A33, #A8B89A);
+  --accent-hover: light-dark(#1B2E1F, #C9D6B6);
+  --tag-bg:       light-dark(#DCE3D0, #2A3828);
+  --tag-ink:      light-dark(#2E4A33, #C9D6B6);
+  --row-rule:     light-dark(#D3D9C6, #2A3328);
+  --schem-rule:   light-dark(rgba(46, 74, 51, 0.28), rgba(168, 184, 154, 0.20));
+  --schem-guide:  light-dark(rgba(46, 74, 51, 0.364), rgba(168, 184, 154, 0.26)); /* hover guides: --schem-rule + 30% */
+  --schem-hatch:  light-dark(rgba(46, 74, 51, 0.16), rgba(168, 184, 154, 0.12));
+  --schem-dash:   light-dark(rgba(46, 74, 51, 0.6), rgba(168, 184, 154, 0.45));
+  --schem-ink:    light-dark(#2E4A33, #A8B89A);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #151A15;
-    --surface: #1C231C;
-    --border: #2E3A2C;
-    --ink: #E9E6DA;
-    --body: #C4CBB8;
-    --muted: #8F9A86;
-    --accent: #A8B89A;
-    --accent-hover: #C9D6B6;
-    --tag-bg: #2A3828;
-    --tag-ink: #C9D6B6;
-    --row-rule: #2A3328;
-    --schem-rule: rgba(168, 184, 154, 0.20);
-    --schem-hatch: rgba(168, 184, 154, 0.12);
-    --schem-dash: rgba(168, 184, 154, 0.45);
-    --schem-ink: #A8B89A;
-  }
-}
+:root { color-scheme: light dark; }
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }

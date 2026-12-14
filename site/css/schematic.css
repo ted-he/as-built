@@ -9,54 +9,173 @@
   user-select: none;
 }
 
-/* Rules along each band's top edge, with + marks where they meet the column edges */
-.band { border-top: 1px solid var(--schem-rule); }
-.band > .wrap::before,
-.band > .wrap::after {
-  content: "+";
+/* Hatching: a 12px square tile with one diagonal stripe, 2px wide measured along a row, plus
+   the corner bits that join it to its neighbours. 12px is a whole number of screen pixels at
+   100/125/150/175/200% scaling, so all stripes match. The stripe sits slightly off centre so
+   its edges fall between pixels, which keeps its width from rounding unevenly.
+   To make it stronger or fainter, change --schem-hatch in tokens.css. */
+:root {
+  --hatch: linear-gradient(to bottom right,
+    var(--schem-hatch) 6.458%, transparent 0 48.125%,
+    var(--schem-hatch) 0 56.458%, transparent 0 98.125%,
+    var(--schem-hatch) 0) 0 0 / 12px 12px;
+}
+
+/* Browsers draw a 1px line as a whole number of screen pixels, so at most zoom levels it is
+   not exactly 1px wide. schematic.js keeps two lengths in step with that, and everything that
+   has to meet a line is placed with them, so marks stay crisp and even at any zoom:
+     --line  how wide a 1px line really is
+     --arm   the length of a mark on each side of its line (about 4px) */
+:root { --line: 1px; --arm: 4px; }
+
+/* Rules along each band's top edge, and one under the footer to close the frame */
+.band, .frame-end { border-top: 1px solid var(--schem-rule); }
+
+/* Column edges: one box the column's width plus its two border lines, centred exactly like
+   .wrap, on top of every band so the lines run unbroken from top to bottom. */
+.stack { position: relative; --gap-x: 50%; /* where the gap dimensions stand */ }
+/* On phones the tags reach past the middle, so the gap dimensions move to the right */
+@media (max-width: 760px) { .stack { --gap-x: calc(100% - var(--column-inset) - 28px); } }
+.stack::after {
+  content: "";
   position: absolute;
-  top: -8px;
-  font: 400 14px/1 var(--font-mono);
-  color: var(--schem-ink);
+  inset: 0;
+  z-index: 1;
+  box-sizing: border-box;
+  max-width: calc(var(--column-max) + 2 * var(--line));
+  margin: 0 auto;
+  border: solid var(--schem-rule);
+  border-width: 0 1px;
+  pointer-events: none;
 }
-.band > .wrap::before { left: -5px; }
-.band > .wrap::after { right: -5px; }
+@media (max-width: 1168px) { .stack::after { margin: 0 calc(var(--column-inset) - var(--line)); } }
 
-/* Column edges and the hatch in the gaps between bands, both drawn on the stack.
-   Bands have a solid background, so the hatch only shows where the flex gap is. */
-.stack {
-  counter-reset: gap var(--gap);
+/* Hatch in the gaps between bands, behind them: bands have a solid background,
+   so it only shows where the flex gap is. */
+.stack::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  max-width: var(--column-max);
+  margin: 0 auto;
+  background: var(--hatch);
+}
+@media (max-width: 1168px) { .stack::before { margin: 0 var(--column-inset); } }
+
+/* + marks where each rule crosses the column edges. Each is one square, two arms and a
+   line across, holding two strokes that start one arm in. */
+:is(.band, .frame-end) > .wrap::before,
+:is(.band, .frame-end) > .wrap::after {
+  --side: calc(2 * var(--arm) + var(--line));
+  --stroke: linear-gradient(var(--schem-ink), var(--schem-ink));
+  content: "";
+  position: absolute;
+  z-index: 2;
+  top: calc(-1 * var(--line) - var(--arm));
+  width: var(--side);
+  height: var(--side);
   background:
-    linear-gradient(var(--schem-rule), var(--schem-rule)) calc(50% - var(--column) / 2 - 1px) 0 / 1px 100% no-repeat,
-    linear-gradient(var(--schem-rule), var(--schem-rule)) calc(50% + var(--column) / 2) 0 / 1px 100% no-repeat,
-    repeating-linear-gradient(135deg, var(--schem-hatch) 0 1px, transparent 1px 7px) center / var(--column) 100% no-repeat;
+    var(--stroke) var(--arm) 0 / var(--line) 100% no-repeat,
+    var(--stroke) 0 var(--arm) / 100% var(--line) no-repeat;
+  pointer-events: none;
 }
-.wrap { box-shadow: -1px 0 0 var(--schem-rule), 1px 0 0 var(--schem-rule); }
+:is(.band, .frame-end) > .wrap::before { left: calc(-1 * var(--line) - var(--arm)); }
+:is(.band, .frame-end) > .wrap::after { left: calc(100% - var(--arm)); }
 
-/* Dimension line and label for each gap */
+/* Dimension for each gap, from the previous band's bottom down onto this band's rule.
+   ::before is the line with its two end ticks, ::after the number on it. */
+.stack > * + * { counter-reset: gap var(--gap); --gap-height: calc(var(--gap) * 1px); }
 .stack > * + *::before {
   content: "";
   position: absolute;
-  left: 50%;
-  top: calc(var(--gap) * -1px - 1px);
-  height: calc(var(--gap) * 1px);
-  width: 9px;
-  margin-left: -4px;
-  border-top: 1px solid var(--schem-ink);
-  border-bottom: 1px solid var(--schem-ink);
-  background: linear-gradient(var(--schem-ink), var(--schem-ink)) center / 1px 100% no-repeat;
+  top: calc(-1 * var(--gap-height) - var(--line));
+  left: calc(var(--gap-x) - var(--arm));
+  width: calc(2 * var(--arm) + var(--line));
+  height: calc(var(--gap-height) + var(--line));
+  box-sizing: border-box;
+  border: solid var(--schem-ink);
+  border-width: 1px 0;
+  background: linear-gradient(var(--schem-ink), var(--schem-ink)) var(--arm) 0 / var(--line) 100% no-repeat;
 }
 .stack > * + *::after {
-  content: "gap " counter(gap);
+  content: counter(gap);
   position: absolute;
-  left: calc(50% + 12px);
-  top: calc(var(--gap) * -0.5px - 6px);
-  font: 500 11px/1 var(--font-mono);
+  top: calc(var(--gap-height) / -2);
+  left: calc(var(--gap-x) + var(--line) / 2);
+  transform: translate(-50%, -50%);
+  padding: 4px;
+  background: var(--bg);
   color: var(--schem-ink);
+  font: 500 11px/1 var(--font-mono);
+}
+
+/* A dimension: a line with a tick at each end and its length in a <b>. dim-x measures across,
+   dim-y down. Used for the left margin, the columns of a grid, and by the hover inspector.
+   The number sits in the line. When that is too short to hold it, it goes above a dim-x and to
+   the right of a dim-y. */
+.dim { position: relative; box-sizing: border-box; border: 0 solid var(--schem-ink); }
+.dim::before { content: ""; position: absolute; border: 0 solid var(--schem-ink); }
+.dim-x { height: calc(2 * var(--arm) + var(--line)); border-width: 0 1px; }
+.dim-x::before { top: var(--arm); left: 0; right: 0; border-top-width: 1px; }
+.dim-y { width: calc(2 * var(--arm) + var(--line)); border-width: 1px 0; }
+.dim-y::before { left: var(--arm); top: 0; bottom: 0; border-left-width: 1px; }
+.dim b {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  padding: 0 6px;
+  background: var(--bg);
+  color: var(--schem-ink);
+  font: 500 11px/1 var(--font-mono);
+}
+
+.dim-x.short b { top: auto; bottom: calc(100% + 1px); transform: translateX(-50%); }
+
+/* The columns of a grid, and the gaps between them */
+.grid-dims { margin-top: 16px; }
+.grid-dims + .grid { margin-top: 10px; }
+.grid-dims .dim:not(:last-child)::after {
+  content: attr(data-gap);
+  position: absolute;
+  top: 50%;
+  left: 100%;
+  width: 24px;
+  transform: translateY(-50%);
+  text-align: center;
+  color: var(--schem-ink);
+  font: 500 11px/1 var(--font-mono);
+}
+
+/* Ruler ticks: short marks on the outside of the left column edge at the top and bottom of
+   each content block, so the edge reads as a ruler. Only real content gets ticks, never the
+   schematic overlay itself (tags, dimensions, entry counts). Each is one box with a 1px border top and bottom,
+   on the block's first and last pixel row, reaching out 5px from the column edge line. */
+.hero h1, .hero .lede, .hero .meta, .details, .section-head, .grid, .posts, .empty, .status, .prose > * { position: relative; }
+.hero h1::before,
+.hero .lede::before,
+.hero .meta::before,
+.details::before,
+.section-head::before,
+.grid::before,
+.posts::before,
+.empty::before,
+.prose > *::before,
+.status::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(-5px - var(--line));
+  width: 5px;
+  box-sizing: border-box;
+  border: solid var(--schem-ink);
+  border-width: 1px 0;
+  pointer-events: none;
 }
 
 /* Grid gaps: the grid's background shows only between its solid children */
-.grid { background: repeating-linear-gradient(135deg, var(--schem-hatch) 0 1px, transparent 1px 7px); }
+.grid { background: var(--hatch); }
 
 /* Card padding: dashed line where the content box starts */
 .card {
@@ -75,17 +194,55 @@
 
 /* Element tags sit on the band's top rule; schematic.js fills in their sizes */
 .tag { position: absolute; top: -6px; left: 14px; padding: 0 6px; background: var(--bg); }
-.grid-note { display: block; margin-top: 14px; }
 
 /* Side margin dimension, sized by schematic.js */
-.margin-dim { position: absolute; left: 0; top: 52px; height: 9px; }
-.margin-dim .line {
-  height: 9px;
-  border-left: 1px solid var(--schem-ink);
-  border-right: 1px solid var(--schem-ink);
-  background: linear-gradient(var(--schem-ink), var(--schem-ink)) center / 100% 1px no-repeat;
-}
-.margin-dim .label { position: absolute; top: -16px; left: 50%; transform: translateX(-50%); }
+.margin-dim { position: absolute; left: 0; top: 52px; }
 
+/* Hover inspector: one box that inspect.js moves over the content under the cursor. The layer
+   covers the page and clips the dashed guides, so they never add scrollbars. */
+body { position: relative; }
+.inspect-layer { position: absolute; inset: 0; z-index: 3; overflow: clip; pointer-events: none; }
+.inspect {
+  position: absolute;
+  box-sizing: border-box;
+  border: 1px solid var(--schem-ink);
+  background: color-mix(in srgb, var(--schem-hatch) 25%, transparent);
+  opacity: 0;
+  transition: opacity 80ms; /* fading out */
+}
+.inspect.on { opacity: 1; transition-duration: 120ms; /* fading in */ }
+@media (prefers-reduced-motion: reduce) { .inspect { transition: none; } }
+
+/* Dashed guides: the box's four edges, carried on past both ends of the window */
+.inspect::before,
+.inspect::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border: 0 dashed var(--schem-guide);
+}
+.inspect::before { top: -200vh; bottom: -200vh; border-width: 0 1px; }
+.inspect::after { left: -100vw; right: -100vw; border-width: 1px 0; }
+
+/* How far the box is from whatever is next to it on each side */
+.inspect .dim { position: absolute; }
+.inspect .dim[hidden] { display: none; }
+.inspect .dim b { padding: 1px 3px; }
+.dim-y.short b { left: calc(100% + 2px); transform: translateY(-50%); }
+
+.inspect-label {
+  position: absolute;
+  z-index: 1; /* above the guides */
+  bottom: 100%;
+  left: -1px;
+  padding: 3px 6px;
+  background: var(--schem-ink);
+  color: var(--bg);
+  white-space: nowrap;
+}
+.inspect-label.flip { left: auto; right: -1px; }
+
+/* The title block only touches the column edge, and so only gets ticks, on phones */
+@media (min-width: 761px) { .details::before { display: none; } }
 @media (max-width: 1168px) { .margin-dim { display: none; } }
-@media (max-width: 760px) { .grid-note { display: none; } .tag { max-width: calc(100% - 28px); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; } }
+@media (max-width: 760px) { .tag { max-width: calc(100% - 56px); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; } }

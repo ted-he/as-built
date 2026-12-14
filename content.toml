@@ -1,0 +1,114 @@
+# Site content. Edit this file, then run `python3 build.py` to preview locally.
+# Pushing to main rebuilds and deploys the site automatically.
+#
+# Projects and work are sections of the home page. Writing and photography are pages of
+# their own, at /writing/ and /photography/. The about page's text is in about.md.
+
+name = "Ted He"
+hide_empty_pages = true   # true hides writing and photography while they have no entries
+title = "as-built"   # top left of the page; the browser tab shows `name`
+lede = "I enjoy understanding how systems work and interact."
+
+# ---------------------------------------------------------------------------
+# Details: the small box of labelled rows beside the intro (below it on phones).
+#   label  small caps text    (required)
+#   text   the value          (required)
+#   link   URL or mailto:...  (optional)
+# ---------------------------------------------------------------------------
+
+[[details]]
+label = "School"
+text = "University of Waterloo"
+
+[[details]]
+label = "Program"
+text = "Computer Science"
+
+[[details]]
+label = "Email"
+text = "ted.he@uwaterloo.ca"
+link = "mailto:ted.he@uwaterloo.ca"
+
+[[details]]
+label = "LinkedIn"
+text = "linkedin.com/in/ted-he"
+link = "https://www.linkedin.com/in/ted-he"
+
+# ---------------------------------------------------------------------------
+# Projects: one [[projects]] block per project. Shown in the order written here.
+# Same fields as [[work]] below:
+#   label  small caps text, top left of the card  (required)
+#   year   top right of the card                   (required)
+#   title  card heading                            (required)
+#   text   one or two sentences                    (required)
+#   tags   list of short labels                    (optional)
+#   link   URL; makes the title clickable          (optional)
+#
+# [[projects]]
+# label = "Side project"
+# year = "2026"
+# title = "Project name"
+# text = "What it does, in a sentence or two."
+# tags = ["Python", "Docker"]
+# link = "https://github.com/you/project"
+# ---------------------------------------------------------------------------
+
+[[projects]]
+label = "Side project"
+year = "2025"
+title = "Remote file system"
+text = "AFS-like server and client with FUSE. Implements lease-based caching and mutual exclusion across clients."
+tags = ["C++"]
+
+[[projects]]
+label = "Side project"
+year = "2024"
+title = "RISC-V Compiler"
+text = "Compiles a subset of C to machine code. Implements a collection of optimizations for 70% smaller binaries (w.r.t. naive)."
+tags = ["C++"]
+
+# ---------------------------------------------------------------------------
+# Work: one [[work]] block per job. Shown in the order written here.
+#   label  small caps text, top left of the card  (required)
+#   year   top right of the card                   (required)
+#   title  card heading                            (required)
+#   text   one or two sentences                    (required)
+#   tags   list of short labels                    (optional)
+#   link   URL; makes the title clickable          (optional)
+# ---------------------------------------------------------------------------
+
+[[work]]
+label = "Internship"
+year = "2026"
+title = "Jane Street"
+text = "Designed a system for efficient storage and forward-compatible use of historical artifacts."
+tags = ["OCaml"]
+
+[[work]]
+label = "Internship"
+year = "2026"
+title = "Databricks"
+text = "Unified Delta Lake commit APIs into a more powerful and expressive single path."
+tags = ["Scala", "Protobuf"]
+
+[[work]]
+label = "Internship"
+year = "2025"
+title = "Meta"
+text = "Designed an e2e latency monitor for a totally ordered pub-sub streaming service."
+tags = ["C++"]
+
+# ---------------------------------------------------------------------------
+# Photography page: put image files in site/photos/, then add a block like this:
+#
+# [[photos]]
+# src = "photos/example.jpg"
+# alt = "Describe the photo"
+# caption = "CAMERA · 35mm · f/2 · 1/250s"
+# width = 1200    # optional, the image's real pixel size
+# height = 800    # optional
+# ---------------------------------------------------------------------------
+
+# ---------------------------------------------------------------------------
+# Writing page: posts are files, not entries here. See writing/README.txt.
+# ---------------------------------------------------------------------------
