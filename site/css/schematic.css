@@ -1,0 +1,91 @@
+/* The schematic layer: rules, hatching, dashed content boxes and labels.
+   Gap and padding labels are printed from the same variables that set the spacing. */
+
+.ann {
+  font: 500 11px/1 var(--font-mono);
+  color: var(--schem-ink);
+  letter-spacing: 0.02em;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* Rules along each band's top edge, with + marks where they meet the column edges */
+.band { border-top: 1px solid var(--schem-rule); }
+.band > .wrap::before,
+.band > .wrap::after {
+  content: "+";
+  position: absolute;
+  top: -8px;
+  font: 400 14px/1 var(--font-mono);
+  color: var(--schem-ink);
+}
+.band > .wrap::before { left: -5px; }
+.band > .wrap::after { right: -5px; }
+
+/* Column edges and the hatch in the gaps between bands, both drawn on the stack.
+   Bands have a solid background, so the hatch only shows where the flex gap is. */
+.stack {
+  counter-reset: gap var(--gap);
+  background:
+    linear-gradient(var(--schem-rule), var(--schem-rule)) calc(50% - var(--column) / 2 - 1px) 0 / 1px 100% no-repeat,
+    linear-gradient(var(--schem-rule), var(--schem-rule)) calc(50% + var(--column) / 2) 0 / 1px 100% no-repeat,
+    repeating-linear-gradient(135deg, var(--schem-hatch) 0 1px, transparent 1px 7px) center / var(--column) 100% no-repeat;
+}
+.wrap { box-shadow: -1px 0 0 var(--schem-rule), 1px 0 0 var(--schem-rule); }
+
+/* Dimension line and label for each gap */
+.stack > * + *::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: calc(var(--gap) * -1px - 1px);
+  height: calc(var(--gap) * 1px);
+  width: 9px;
+  margin-left: -4px;
+  border-top: 1px solid var(--schem-ink);
+  border-bottom: 1px solid var(--schem-ink);
+  background: linear-gradient(var(--schem-ink), var(--schem-ink)) center / 1px 100% no-repeat;
+}
+.stack > * + *::after {
+  content: "gap " counter(gap);
+  position: absolute;
+  left: calc(50% + 12px);
+  top: calc(var(--gap) * -0.5px - 6px);
+  font: 500 11px/1 var(--font-mono);
+  color: var(--schem-ink);
+}
+
+/* Grid gaps: the grid's background shows only between its solid children */
+.grid { background: repeating-linear-gradient(135deg, var(--schem-hatch) 0 1px, transparent 1px 7px); }
+
+/* Card padding: dashed line where the content box starts */
+.card {
+  counter-reset: pad var(--pad);
+  outline: 1px dashed var(--schem-dash);
+  outline-offset: calc(var(--pad) * -1px - 1px);
+}
+.card:first-child::after {
+  content: counter(pad);
+  position: absolute;
+  top: calc(var(--pad) * 0.5px - 5px);
+  right: 10px;
+  font: 500 10px/1 var(--font-mono);
+  color: var(--schem-ink);
+}
+
+/* Element tags sit on the band's top rule; schematic.js fills in their sizes */
+.tag { position: absolute; top: -6px; left: 14px; padding: 0 6px; background: var(--bg); }
+.grid-note { display: block; margin-top: 14px; }
+
+/* Side margin dimension, sized by schematic.js */
+.margin-dim { position: absolute; left: 0; top: 52px; height: 9px; }
+.margin-dim .line {
+  height: 9px;
+  border-left: 1px solid var(--schem-ink);
+  border-right: 1px solid var(--schem-ink);
+  background: linear-gradient(var(--schem-ink), var(--schem-ink)) center / 100% 1px no-repeat;
+}
+.margin-dim .label { position: absolute; top: -16px; left: 50%; transform: translateX(-50%); }
+
+@media (max-width: 1168px) { .margin-dim { display: none; } }
+@media (max-width: 760px) { .grid-note { display: none; } .tag { max-width: calc(100% - 28px); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; } }

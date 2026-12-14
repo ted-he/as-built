@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ted He</title>
+  <meta name="description" content="Ted He: software engineer working on infrastructure.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/ibm-plex-sans-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/site.css">
+  <link rel="stylesheet" href="css/schematic.css">
+  <script src="js/schematic.js" defer></script>
+  <script src="js/stats.js" defer></script>
+</head>
+<body>
+<div class="stack">
+
+  <header class="band">
+    <div class="wrap header-row">
+      <span class="ann tag" data-name="header" aria-hidden="true"></span>
+      <a class="site-name" href="./">ted he</a>
+      <nav class="nav" aria-label="Sections">
+        <a href="#work">work</a>
+        <a href="#photos">photos</a>
+        <a href="#writing">writing</a>
+      </nav>
+    </div>
+  </header>
+
+  <section class="band" aria-label="Introduction">
+    <div class="margin-dim ann" aria-hidden="true"><div class="line"></div><span class="label"></span></div>
+    <div class="wrap hero">
+      <span class="ann tag" data-name="section#hero" aria-hidden="true"></span>
+      <h1>Ted He</h1>
+      <p class="lede">Software engineer working on infrastructure: the services, pipelines and tooling that other software runs on. I care about how things work underneath, and this page shows its own.</p>
+      <p class="meta">University of Waterloo · Software Engineering</p>
+    </div>
+  </section>
+
+  <section id="work" class="band">
+    <div class="wrap section">
+      <span class="ann tag" data-name="section#work" aria-hidden="true"></span>
+      <div class="section-head">
+        <h2>Work</h2>
+        <span class="count" data-count="#work .card"></span>
+      </div>
+      <span class="ann grid-note" data-grid-note aria-hidden="true"></span>
+      <div class="grid">
+        <article class="card">
+          <div class="card-meta"><span>META · INTERN</span><span>2025</span></div>
+          <h3>Pulsewatch</h3>
+          <p>End-to-end latency monitor for a log service: measures how long a record takes from write to read, and where it waits.</p>
+          <ul class="tags"><li>C++</li><li>folly</li></ul>
+        </article>
+        <article class="card">
+          <div class="card-meta"><span>DATABRICKS · INTERN</span><span>2026</span></div>
+          <h3>One commit path</h3>
+          <p>Unified the Commit and CommitTransaction APIs for catalog-managed tables into a single code path.</p>
+        </article>
+        <article class="card">
+          <div class="card-meta"><span>SIDE PROJECT</span><span>2026</span></div>
+          <h3>Home server</h3>
+          <p>Self-hosted photo library in Docker on a desktop, reachable remotely through a Cloudflare tunnel.</p>
+          <ul class="tags"><li>Docker</li><li>Immich</li><li>Cloudflare</li></ul>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Hidden automatically while it has no .entry. To add a photo, put this inside .grid:
+  <figure class="photo entry">
+    <img src="photos/example.jpg" alt="Describe the photo" loading="lazy" width="1200" height="800">
+    <figcaption>CAMERA · 35mm · f/2 · 1/250s</figcaption>
+  </figure>
+  -->
+  <section id="photos" class="band optional">
+    <div class="wrap section">
+      <span class="ann tag" data-name="section#photos" aria-hidden="true"></span>
+      <div class="section-head"><h2>Photography</h2></div>
+      <span class="ann grid-note" data-grid-note aria-hidden="true"></span>
+      <div class="grid">
+      </div>
+    </div>
+  </section>
+
+  <!-- Hidden automatically while it has no .entry. To add a post, put this inside .posts:
+  <li class="entry"><a class="post" href="writing/post-slug/">
+    <time datetime="2027-01-01">2027-01-01</time><span class="title">Post title</span><span class="length">5 min</span>
+  </a></li>
+  -->
+  <section id="writing" class="band optional">
+    <div class="wrap section">
+      <span class="ann tag" data-name="section#writing" aria-hidden="true"></span>
+      <div class="section-head"><h2>Writing</h2></div>
+      <ul class="posts">
+      </ul>
+    </div>
+  </section>
+
+  <footer class="band">
+    <div class="wrap footer-row">
+      <span class="ann tag" data-name="footer" aria-hidden="true"></span>
+      <p class="status" style="margin: 0">
+        build <span id="commit" data-commit="__COMMIT__">dev</span>
+        · <span id="transfer">–</span> kB transferred
+        · <span id="requests">–</span> requests
+        · loaded in <span id="load">–</span> ms
+      </p>
+      <span class="links"><a href="mailto:t3he@uwaterloo.ca">email</a></span>
+    </div>
+  </footer>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,104 @@
+/* Layout and type. No schematic marks here: those are in schematic.css. */
+
+* { box-sizing: border-box; }
+html { background: var(--bg); }
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  padding-top: 24px; /* room for the header's tag above its top rule */
+}
+a { color: var(--accent); }
+a:hover { color: var(--accent-hover); }
+a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+.mono { font-family: var(--font-mono); }
+
+/* One flex column for every band; the space between bands is only this gap. */
+.stack {
+  --column: min(var(--column-max), 100% - 2 * var(--column-inset));
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--gap) * 1px);
+}
+.stack > * { position: relative; background: var(--bg); }
+
+.wrap { position: relative; max-width: var(--column-max); margin: 0 auto; }
+@media (max-width: 1168px) { .wrap { margin: 0 var(--column-inset); } }
+
+/* Sections with no entries are removed entirely, so the flex gap closes up. */
+.optional:not(:has(.entry)) { display: none; }
+body:not(:has(#photos .entry)) .nav a[href="#photos"],
+body:not(:has(#writing .entry)) .nav a[href="#writing"] { display: none; }
+
+/* Header */
+.header-row { min-height: 72px; display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap; }
+.site-name { font-weight: 600; font-size: 16px; text-decoration: none; color: var(--ink); }
+.nav { display: flex; align-items: center; gap: 28px; font-size: 15px; flex-wrap: wrap; }
+.nav a { text-decoration: none; padding: 12px 0; }
+
+/* Hero */
+.hero { padding: 40px 0 8px; }
+.hero h1 { margin: 0; font-size: 84px; line-height: 1; font-weight: 500; letter-spacing: -0.03em; }
+.hero .lede { margin: 24px 0 0; max-width: 680px; font-size: 22px; line-height: 1.45; color: var(--body); }
+.hero .meta { margin: 20px 0 0; font: 400 13px var(--font-mono); color: var(--muted); }
+
+/* Sections */
+.section { padding: 32px 0 40px; }
+.section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
+.section-head h2 { margin: 0; font-size: 28px; font-weight: 500; letter-spacing: -0.01em; }
+.section-head .count, .section-head a { font: 400 13px var(--font-mono); color: var(--muted); }
+.section-head a { color: var(--accent); }
+
+.grid { margin-top: 16px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+
+/* Project cards */
+.card {
+  position: relative;
+  padding: calc(var(--pad) * 1px);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.card-meta { display: flex; justify-content: space-between; gap: 12px; font: 400 12px var(--font-mono); color: var(--muted); }
+.card h3 { margin: 0; font-size: 20px; font-weight: 600; }
+.card p { margin: 0; font-size: 15px; line-height: 1.55; color: var(--body); }
+.tags { display: flex; gap: 8px; flex-wrap: wrap; margin: auto 0 0; padding: 8px 0 0; list-style: none; }
+.tags li { background: var(--tag-bg); color: var(--tag-ink); font: 500 12px var(--font-mono); padding: 4px 8px; }
+
+/* Photos */
+.photo { margin: 0; display: flex; flex-direction: column; gap: 10px; background: var(--bg); }
+.photo img { display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: cover; }
+.photo figcaption { font: 400 12px var(--font-mono); color: var(--muted); }
+
+/* Writing */
+.posts { margin: 16px 0 0; padding: 0; list-style: none; }
+.post {
+  display: grid;
+  grid-template-columns: 160px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 16px;
+  min-height: 56px;
+  border-bottom: 1px solid var(--row-rule);
+  text-decoration: none;
+  color: var(--ink);
+}
+.post time, .post .length { font: 400 13px var(--font-mono); color: var(--muted); }
+.post .title { font-size: 17px; }
+
+/* Footer */
+.footer-row { padding: 24px 0 40px; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+.status { font: 400 12px var(--font-mono); color: var(--muted); }
+.links { display: flex; gap: 20px; font-size: 15px; }
+
+@media (max-width: 760px) {
+  .grid { grid-template-columns: minmax(0, 1fr); }
+  .hero h1 { font-size: 52px; }
+  .hero .lede { font-size: 19px; }
+  .post { grid-template-columns: minmax(0, 1fr); gap: 4px; padding: 12px 0; }
+}
