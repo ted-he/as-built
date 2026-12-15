@@ -17,6 +17,7 @@ body {
 }
 a { color: var(--accent); }
 a:hover { color: var(--accent-hover); }
+::selection { background: var(--selection); }
 a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 
 .mono { font-family: var(--font-mono); }

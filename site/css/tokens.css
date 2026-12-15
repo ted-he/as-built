@@ -37,6 +37,8 @@
   --schem-hatch:  light-dark(rgba(79, 94, 80, 0.18), rgba(210, 215, 198, 0.095));
   --schem-dash:   light-dark(rgba(79, 94, 80, 0.69), rgba(210, 215, 198, 0.36));
   --schem-ink:    light-dark(#4F5E50, #D2D7C6);
+  /* Text selection: see-through, so it still shows on the sage tags; text keeps its colour. */
+  --selection:    light-dark(rgba(79, 94, 80, 0.25), rgba(210, 215, 198, 0.25));
 }
 
 :root { color-scheme: light dark; }
@@ -44,14 +46,14 @@
 :root[data-theme="dark"] { color-scheme: dark; }
 
 /* Cursors, as in CAD software: crosshairs with a pickbox, which is filled in over anything
-   clickable. An image can't use the colours above, so each has --schem-ink and a faint --bg
-   outline written into it, once per theme. Everything is on whole pixels: a soft edge looks like
+   clickable. An image can't use the colours above, so each has --schem-ink written into it,
+   once per theme. Everything is on whole pixels: a soft edge looks like
    a shadow. Browsers restrict cursors over 32 x 32. */
 :root {
-  --cross-light: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='31' height='31' shape-rendering='crispEdges'%3E%3Cpath fill='none' stroke='%23FBF9F8' stroke-width='2' stroke-opacity='.6' d='M15 0h1v11h-1zM15 20h1v11h-1zM0 15h11v1h-11zM20 15h11v1h-11zM11 11h9v9h-9zM12 12v7h7v-7z'/%3E%3Cpath fill='%234F5E50' d='M15 0h1v11h-1zM15 20h1v11h-1zM0 15h11v1h-11zM20 15h11v1h-11zM11 11h9v9h-9zM12 12v7h7v-7z'/%3E%3C/svg%3E") 15 15, crosshair;
-  --cross-light-link: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='31' height='31' shape-rendering='crispEdges'%3E%3Cpath fill='none' stroke='%23FBF9F8' stroke-width='2' stroke-opacity='.6' d='M15 0h1v11h-1zM15 20h1v11h-1zM0 15h11v1h-11zM20 15h11v1h-11zM11 11h9v9h-9z'/%3E%3Cpath fill='%234F5E50' d='M15 0h1v11h-1zM15 20h1v11h-1zM0 15h11v1h-11zM20 15h11v1h-11zM11 11h9v9h-9z'/%3E%3C/svg%3E") 15 15, pointer;
-  --cross-dark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='31' height='31' shape-rendering='crispEdges'%3E%3Cpath fill='none' stroke='%23181C18' stroke-width='2' stroke-opacity='.6' d='M15 0h1v11h-1zM15 20h1v11h-1zM0 15h11v1h-11zM20 15h11v1h-11zM11 11h9v9h-9zM12 12v7h7v-7z'/%3E%3Cpath fill='%23D2D7C6' d='M15 0h1v11h-1zM15 20h1v11h-1zM0 15h11v1h-11zM20 15h11v1h-11zM11 11h9v9h-9zM12 12v7h7v-7z'/%3E%3C/svg%3E") 15 15, crosshair;
-  --cross-dark-link: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='31' height='31' shape-rendering='crispEdges'%3E%3Cpath fill='none' stroke='%23181C18' stroke-width='2' stroke-opacity='.6' d='M15 0h1v11h-1zM15 20h1v11h-1zM0 15h11v1h-11zM20 15h11v1h-11zM11 11h9v9h-9z'/%3E%3Cpath fill='%23D2D7C6' d='M15 0h1v11h-1zM15 20h1v11h-1zM0 15h11v1h-11zM20 15h11v1h-11zM11 11h9v9h-9z'/%3E%3C/svg%3E") 15 15, pointer;
+  --cross-light: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='31' height='31' shape-rendering='crispEdges'%3E%3Cpath fill='%234F5E50' d='M15 0h1v11h-1zM15 20h1v11h-1zM0 15h11v1h-11zM20 15h11v1h-11zM11 11h9v9h-9zM12 12v7h7v-7z'/%3E%3C/svg%3E") 15 15, crosshair;
+  --cross-light-link: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='31' height='31' shape-rendering='crispEdges'%3E%3Cpath fill='%234F5E50' d='M15 0h1v11h-1zM15 20h1v11h-1zM0 15h11v1h-11zM20 15h11v1h-11zM11 11h9v9h-9z'/%3E%3C/svg%3E") 15 15, pointer;
+  --cross-dark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='31' height='31' shape-rendering='crispEdges'%3E%3Cpath fill='%23D2D7C6' d='M15 0h1v11h-1zM15 20h1v11h-1zM0 15h11v1h-11zM20 15h11v1h-11zM11 11h9v9h-9zM12 12v7h7v-7z'/%3E%3C/svg%3E") 15 15, crosshair;
+  --cross-dark-link: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='31' height='31' shape-rendering='crispEdges'%3E%3Cpath fill='%23D2D7C6' d='M15 0h1v11h-1zM15 20h1v11h-1zM0 15h11v1h-11zM20 15h11v1h-11zM11 11h9v9h-9z'/%3E%3C/svg%3E") 15 15, pointer;
   --cursor: var(--cross-light);
   --cursor-link: var(--cross-light-link);
 }
