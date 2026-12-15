@@ -1,4 +1,5 @@
-// Footer theme toggle: cycles auto → light → dark. "auto" follows the system setting.
+// Footer theme toggle: switches between light and dark. Until the visitor picks one, the page
+// follows the system setting, and the button names whichever theme that gives.
 // The choice is saved in localStorage; an inline script in <head> applies it before first paint.
 
 (() => {
@@ -6,26 +7,24 @@
   const button = document.getElementById("theme-toggle");
   if (!control || !button) return;
 
-  const order = ["auto", "light", "dark"];
   const root = document.documentElement;
+  const system = matchMedia("(prefers-color-scheme: dark)");
+  const current = () => root.dataset.theme || (system.matches ? "dark" : "light");
 
-  function show(theme) {
+  function show() {
+    const theme = current();
     button.textContent = theme;
-    button.setAttribute("aria-label", `Colour theme: ${theme}. Change theme`);
+    button.setAttribute("aria-label", `Colour theme: ${theme}. Switch to ${theme === "dark" ? "light" : "dark"}`);
   }
 
   button.addEventListener("click", () => {
-    const current = root.dataset.theme || "auto";
-    const next = order[(order.indexOf(current) + 1) % order.length];
-    if (next === "auto") delete root.dataset.theme;
-    else root.dataset.theme = next;
-    try {
-      if (next === "auto") localStorage.removeItem("theme");
-      else localStorage.setItem("theme", next);
-    } catch {}
-    show(next);
+    const next = current() === "dark" ? "light" : "dark";
+    root.dataset.theme = next;
+    try { localStorage.setItem("theme", next); } catch {}
+    show();
   });
 
-  show(root.dataset.theme || "auto");
+  system.addEventListener("change", show); // only matters while no theme has been picked
+  show();
   control.hidden = false;
 })();

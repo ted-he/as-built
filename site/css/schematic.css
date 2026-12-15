@@ -232,6 +232,8 @@
   .band:hover { --detail: 1; --gap-detail: 1; }
   .band:hover + .band { --gap-detail: 1; }
 }
+/* The always-on overlay (overlay.js): every section as if the cursor were in it. */
+:root[data-schematic] .band { --detail: 1; --gap-detail: 1; }
 .tag, .entries, .grid-dims, .margin-dim,
 :is(.hero h1, .hero .lede, .hero .meta, .details, .section-head, .grid, .posts, .empty, .status, .prose > *)::before,
 .grid::after,

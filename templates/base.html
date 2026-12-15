@@ -10,6 +10,8 @@
   <script>
     // Apply a saved theme before the first paint, so the page never flashes the wrong one.
     try { const t = localStorage.getItem("theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch {}
+    // And the always-on schematic overlay, if it was turned on (see overlay.js).
+    try { if (localStorage.getItem("schematic") === "on") document.documentElement.dataset.schematic = ""; } catch {}
   </script>
   <link rel="stylesheet" href="{{root}}css/tokens.css">
   <link rel="stylesheet" href="{{root}}css/site.css">
@@ -20,6 +22,7 @@
   <script src="{{root}}js/theme.js" defer></script>
   <script src="{{root}}js/inspect.js" defer></script>
   <script src="{{root}}js/nav.js" defer></script>
+  <script src="{{root}}js/overlay.js" defer></script>
 </head>
 <body>
 <div class="stack">
@@ -44,7 +47,7 @@
         | <button type="button" id="waterfall-toggle" class="text-button" aria-expanded="false" aria-controls="waterfall"><span id="requests">–</span> requests</button>
         | <span id="cached">–</span>% cached
         | loaded in <span id="load">–</span> ms
-        <span id="theme-control" hidden>| theme <button type="button" id="theme-toggle" class="text-button">auto</button></span>
+        <span id="theme-control" hidden>| theme <button type="button" id="theme-toggle" class="text-button">light</button></span>
       </p>
       <div id="waterfall" class="waterfall" role="group" aria-label="Page load waterfall" hidden></div>
     </div>
