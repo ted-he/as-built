@@ -271,6 +271,7 @@ body { position: relative; }
   transition: opacity 120ms; /* on leaving */
 }
 .inspect.on { opacity: 1; transition: none; }
+.on-photo .viewer .inspect { background: none; } /* a photo is there to be seen in its own colours */
 @media (prefers-reduced-motion: reduce) { .inspect { transition: none; } }
 
 /* Dashed guides: the box's four edges, carried on past both ends of the window */
@@ -305,3 +306,33 @@ body { position: relative; }
 @media (min-width: 761px) { .details::before { display: none; } }
 @media (max-width: 1168px) { .margin-dim { display: none; } }
 @media (max-width: 760px) { .tag { max-width: calc(100% - 56px); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; } }
+
+/* Photo viewer: its frame, drawn like the page's own, with lines that run on to the edges of
+   the window and a + where they cross */
+.viewer-view { background: var(--hatch); } /* the space the photo leaves */
+.viewer-marks {
+  --side: calc(2 * var(--arm) + var(--line));
+  --stroke: linear-gradient(var(--schem-ink), var(--schem-ink));
+  position: absolute;
+  inset: calc(24px - var(--line) - var(--arm));
+  background:
+    var(--stroke) var(--arm) 0 / var(--line) var(--side),
+    var(--stroke) 0 var(--arm) / var(--side) var(--line),
+    var(--stroke) right var(--arm) top 0 / var(--line) var(--side),
+    var(--stroke) right 0 top var(--arm) / var(--side) var(--line),
+    var(--stroke) left var(--arm) bottom 0 / var(--line) var(--side),
+    var(--stroke) left 0 bottom var(--arm) / var(--side) var(--line),
+    var(--stroke) right var(--arm) bottom 0 / var(--line) var(--side),
+    var(--stroke) right 0 bottom var(--arm) / var(--side) var(--line);
+  background-repeat: no-repeat;
+  pointer-events: none;
+}
+.viewer-marks::before,
+.viewer-marks::after {
+  content: "";
+  position: absolute;
+  inset: var(--arm) -100vw;
+  border: solid var(--schem-rule);
+  border-width: 1px 0;
+}
+.viewer-marks::after { inset: -100vh var(--arm); border-width: 0 1px; }

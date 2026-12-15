@@ -122,14 +122,9 @@ text = "Designed an e2e latency monitor for a totally ordered pub-sub streaming 
 tags = ["C++", "Apache Thrift"]
 
 # ---------------------------------------------------------------------------
-# Photography page: put image files in site/photos/, then add a block like this:
-#
-# [[photos]]
-# src = "photos/example.jpg"
-# alt = "Describe the photo"
-# caption = "CAMERA · 35mm · f/2 · 1/250s"
-# width = 1200    # optional, the image's real pixel size
-# height = 800    # optional
+# Photography page: photos are files, not entries here. Put them in site/photos/ and they are
+# shown most recently taken first, captioned from the camera's own data. The file name is the
+# description for screen readers, so ferry-at-dusk.jpg is better than DSCF1234.jpg.
 # ---------------------------------------------------------------------------
 
 # ---------------------------------------------------------------------------

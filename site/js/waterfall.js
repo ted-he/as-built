@@ -16,7 +16,9 @@
   }
 
   function fileName(entry) {
-    const file = new URL(entry.name).pathname.split("/").pop() || "index.html";
+    const path = decodeURIComponent(new URL(entry.name).pathname);
+    const file = path.split("/").pop() || "index.html";
+    if (path.includes("/photos/contour/")) return file.replace(/\.png$/, " map");
     return file.replace(/^ibm-plex-|-latin|-normal/g, ""); // the fonts' names are too long to show
   }
 
@@ -60,7 +62,9 @@
     const paint = paints.find((entry) => entry.name === "first-paint") || paints[0];
     const marks = [["loaded", entries[0].loadEventEnd]];
     if (paint) marks.push(["first paint", paint.startTime]);
-    marks.sort((a, b) => a[1] - b[1]); // the earlier one is labelled higher, so no line crosses a label
+    const images = entries.filter((entry) => entry.initiatorType === "img").map((entry) => entry.responseEnd);
+    if (images.length) marks.push(["images", Math.max(...images)]);
+    marks.sort((a, b) => a[1] - b[1]); // earlier ones are labelled higher, so no line crosses a label
     const range = Math.max(1, ...entries.map((entry) => entry.responseEnd), ...marks.map(([, time]) => time));
     const at = (time) => `${(time / range) * 100}%`;
 
@@ -73,8 +77,9 @@
       tick.append(make("span", "", i ? `${+(i * step).toPrecision(3)} ms` : "0"));
       plot.append(tick);
     }
-    for (const [name, time] of marks) {
+    for (const [i, [name, time]] of marks.entries()) {
       const mark = make("div", "wf-mark");
+      mark.style.setProperty("--below", marks.length - 1 - i); // how many labels are under this one
       mark.style.left = at(time);
       mark.append(make("span", "", `${name} ${Math.round(time)} ms`));
       plot.append(mark);
@@ -92,9 +97,13 @@
     }
 
     const body = make("div", "wf-body");
+    body.style.setProperty("--marks", marks.length);
     body.append(plot, rows);
     chart.replaceChildren(legend, body);
   }
+
+  // An image that was still on its way when the chart was opened
+  document.addEventListener("pageloadchange", () => { if (!chart.hidden) draw(); });
 
   toggle.addEventListener("click", () => {
     const open = chart.hidden;

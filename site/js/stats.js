@@ -6,8 +6,9 @@
 
   function report() {
     const [navigation] = performance.getEntriesByType("navigation");
-    const resources = performance.getEntriesByType("resource");
     if (!navigation) return;
+    const loaded = navigation.loadEventEnd || performance.now();
+    const resources = performance.getEntriesByType("resource").filter((entry) => belongs(entry, loaded));
 
     // waterfall.js draws the same files that are counted here.
     window.pageLoad = [navigation, ...resources];
@@ -26,10 +27,27 @@
     document.getElementById("cached").textContent = total ? Math.round((cached / total) * 100) : 0;
 
     document.getElementById("requests").textContent = 1 + resources.length;
-    document.getElementById("load").textContent = Math.round(navigation.loadEventEnd || performance.now());
+    document.getElementById("load").textContent = Math.round(loaded);
+    document.dispatchEvent(new Event("pageloadchange"));
+  }
+
+  // Photos and their maps don't hold up the load event, so they can arrive after it. Those asked
+  // for straight away are part of opening the page. Ones that come with scrolling or the viewer
+  // aren't, and nor are the pages that nav.js fetches ahead.
+  function belongs(entry, loaded) {
+    return entry.startTime <= loaded || (entry.initiatorType === "img" && entry.startTime <= loaded + 500);
+  }
+
+  function start() {
+    report();
+    const [navigation] = performance.getEntriesByType("navigation");
+    if (!navigation) return;
+    new PerformanceObserver((list) => {
+      if (list.getEntries().some((entry) => belongs(entry, navigation.loadEventEnd))) report();
+    }).observe({ type: "resource" });
   }
 
   // loadEventEnd is only set after every load handler has returned, so wait one task.
-  if (document.readyState === "complete") setTimeout(report);
-  else addEventListener("load", () => setTimeout(report));
+  if (document.readyState === "complete") setTimeout(start);
+  else addEventListener("load", () => setTimeout(start));
 })();

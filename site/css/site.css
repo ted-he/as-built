@@ -108,10 +108,80 @@ a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 .tags { display: flex; gap: 8px; flex-wrap: wrap; margin: auto 0 0; padding: 8px 0 0; list-style: none; }
 .tags li { background: var(--tag-bg); color: var(--tag-ink); font: 500 12px var(--font-mono); padding: 4px 8px; }
 
-/* Photos */
-.photo { margin: 0; display: flex; flex-direction: column; gap: 10px; background: var(--bg); }
-.photo img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; }
+/* Photos: previews in their own shape, stacked in columns that build.py fills, each linking to
+   the full-size file */
+.photo-column { display: flex; flex-direction: column; gap: 24px; }
+.photo { order: var(--order); margin: 0; display: flex; flex-direction: column; gap: 10px; background: var(--bg); }
+.photo a { display: block; position: relative; }
+/* Its contour map (contour.js), which covers it until the mouse is on it. The image is only how strong the ink is
+   at each point, so the map is in the theme's colours. */
+.contour {
+  position: absolute;
+  inset: 0;
+  background: var(--bg);
+  transition: opacity 120ms;
+  pointer-events: none;
+}
+.photo a:is(:hover, :focus-visible) .contour { opacity: 0; }
+@media (prefers-reduced-motion: reduce) { .contour { transition: none; } }
+.contour::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--schem-ink);
+  -webkit-mask: var(--map, linear-gradient(transparent, transparent)) 0 0 / 100% 100%;
+  mask: var(--map, linear-gradient(transparent, transparent)) 0 0 / 100% 100%;
+}
+.photo img { display: block; width: 100%; height: auto; }
 .photo figcaption { font: 400 12px var(--font-mono); color: var(--muted); }
+
+/* Photo viewer (viewer.js): one frame, divided into the photo and a column whose bottom corner
+   holds a title block, the same as the about page's and as wide */
+.viewer {
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 24px;
+  border: 0;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--ink);
+}
+.viewer[open] { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr) 264px; }
+.viewer:focus-visible { outline: none; } /* it has the focus after a click on the photo */
+html:has(.viewer[open]) { overflow: hidden; }
+.viewer-view { position: relative; overflow: hidden; touch-action: none; user-select: none; }
+.viewer-view.can-zoom img { cursor: var(--cursor-link); }
+.viewer-view img { position: absolute; top: 0; left: 0; max-width: none; }
+.viewer-side { display: flex; flex-direction: column; justify-content: space-between; border-left: 1px solid var(--schem-rule); }
+.viewer-controls { display: flex; gap: 16px; padding: 12px; font: 400 13px var(--font-mono); }
+.viewer-controls [data-do="close"] { margin-left: auto; }
+.viewer .text-button:disabled { color: var(--muted); text-decoration: none; cursor: var(--cursor); }
+.viewer .title-block { border-color: var(--schem-rule); border-width: 1px 0 0; background: var(--bg); }
+.viewer .detail[hidden] { display: none; }
+.detail .text-button:not(:hover) { text-decoration: none; } /* like the links in one */
+
+/* The cursor over photos (cursor.js): the shapes in tokens.css, cut out of a layer that turns
+   what is behind it black where it is light and white where it is dark. The blur keeps it from
+   flickering over fine detail. */
+.photo-cursor {
+  display: none;
+  position: fixed;
+  z-index: 10;
+  top: 0;
+  left: 0;
+  width: 31px;
+  height: 31px;
+  pointer-events: none;
+  -webkit-backdrop-filter: blur(3px) grayscale(1) invert(1) contrast(20);
+  backdrop-filter: blur(3px) grayscale(1) invert(1) contrast(20);
+  clip-path: var(--cross-shape);
+}
+.photo-cursor.link, .can-zoom ~ .photo-cursor { clip-path: var(--cross-shape-link); }
+.on-photo .photo-cursor { display: block; }
+.on-photo, .on-photo * { cursor: none !important; }
 
 .empty { margin: 16px 0 0; font-size: 15px; color: var(--muted); }
 
@@ -212,8 +282,8 @@ a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
   color: var(--muted);
 }
 .waterfall[hidden] { display: none; }
-/* Room for the axis above the rows and the two milestones below */
-.wf-body { position: relative; padding: 24px 0 36px; }
+/* Room for the axis above the rows, and below them for the milestones, each on a line of its own */
+.wf-body { position: relative; padding: 24px 0 calc(var(--marks) * 18px); }
 .wf-rows { margin: 0; padding: 0; list-style: none; }
 .wf-row { position: relative; display: grid; grid-template-columns: var(--file) minmax(0, 1fr) var(--size); }
 .wf-row:hover { color: var(--ink); background: var(--surface); }
@@ -227,10 +297,9 @@ a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 .wf-cached .wf-bar, .wf-key-cached { border: 1px solid var(--schem-ink); }
 .wf-cached .wf-bar { min-width: 4px; }
 .wf-plot { position: absolute; top: 0; bottom: 0; left: var(--file); right: var(--size); pointer-events: none; }
-.wf-tick { position: absolute; top: 18px; bottom: 36px; border-left: 1px solid var(--schem-hatch); }
+.wf-tick { position: absolute; top: 18px; bottom: calc(var(--marks) * 18px); border-left: 1px solid var(--schem-hatch); }
 .wf-tick span { position: absolute; bottom: 100%; transform: translateX(-50%); white-space: nowrap; }
-.wf-mark { position: absolute; top: 18px; bottom: 18px; border-left: 1px dashed var(--schem-dash); color: var(--ink); }
-.wf-mark + .wf-mark { bottom: 0; }
+.wf-mark { position: absolute; top: 18px; bottom: calc(var(--below) * 18px); border-left: 1px dashed var(--schem-dash); color: var(--ink); }
 .wf-mark span { position: absolute; bottom: 0; right: 7px; white-space: nowrap; }
 /* Invisible rather than removed, so screen readers still get the timings */
 .wf-tip { opacity: 0; pointer-events: none; position: absolute; z-index: 1; bottom: 100%; left: var(--tip); padding: 0 6px; background: var(--schem-ink); color: var(--bg); white-space: nowrap; }
@@ -263,6 +332,10 @@ a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
   .statement { font-size: 21px; }
   .waterfall { --file: 104px; --size: 52px; --tip: 0px; }
   .grid, .grid-dims { grid-template-columns: minmax(0, 1fr); }
+  .photo-column { display: contents; }
+  .viewer[open] { grid-template: minmax(0, 1fr) auto / minmax(0, 1fr); }
+  .viewer-side { border-left: 0; border-top: 1px solid var(--schem-rule); }
+  .viewer .detail { padding-block: 3px; }
   .hero h1 { font-size: 52px; }
   .hero .lede { font-size: 19px; }
   .hero-row { grid-template-columns: minmax(0, 1fr); }

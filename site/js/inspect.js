@@ -11,11 +11,12 @@
     ".post",
     "#about .prose > *", // but not in posts, where a box would follow you as you read
     ".status",
+    ".viewer-view img", ".viewer-controls button", ".detail button",
   ].join(", ");
 
   // Not highlighted themselves, but distances are measured to them: boxes from the inside, and
   // rows that hold several things from the outside.
-  const containers = ".details, .wrap";
+  const containers = ".details, .wrap, .viewer-view, .viewer-side";
   const rows = ".section-head";
   const overlay = ".grid-dims, .space"; // dimensions that are there already
 
@@ -44,14 +45,25 @@
 
   let target = null;
 
+  // Where something is, or the part of it in view: a photo that is zoomed in reaches past its frame.
+  function bounds(element) {
+    const rect = element.getBoundingClientRect();
+    const frame = element.parentElement.closest(".viewer-view")?.getBoundingClientRect();
+    if (!frame) return rect;
+    const left = Math.max(rect.left, frame.left);
+    const top = Math.max(rect.top, frame.top);
+    return new DOMRect(left, top, Math.min(rect.right, frame.right) - left, Math.min(rect.bottom, frame.bottom) - top);
+  }
+
   // The nearest edge on each side of `rect`, looking straight out from (x, y): that of other
   // content, or the inside of whatever contains the target.
   function neighbours(rect, x, y) {
     const near = { left: -Infinity, right: Infinity, up: -Infinity, down: Infinity };
     const measured = { up: false, down: false };
-    for (const other of document.querySelectorAll(`${content}, ${containers}, ${rows}, ${overlay}`)) {
+    const sheet = target.closest("dialog") ?? document; // not what an open dialog is covering
+    for (const other of sheet.querySelectorAll(`${content}, ${containers}, ${rows}, ${overlay}`)) {
       if (other === target || target.contains(other)) continue;
-      const r = other.getBoundingClientRect();
+      const r = bounds(other);
       if (!r.width || !r.height) continue;
       if (other.contains(target)) {
         if (other.matches(rows)) continue;
@@ -118,7 +130,7 @@
 
   function draw() {
     if (!target) return;
-    const rect = target.getBoundingClientRect();
+    const rect = bounds(target);
     const origin = layer.getBoundingClientRect();
     box.style.left = `${rect.left - origin.left}px`;
     box.style.top = `${rect.top - origin.top}px`;
@@ -149,7 +161,10 @@
   // on to something else, and in CSS when it goes nowhere in particular.
   function inspect(next) {
     if (next === target) return;
-    if (target && next) leaveCopy();
+    // Nothing on the page can be drawn over an open dialog, except what is inside it.
+    const home = next?.closest("dialog") ?? document.body;
+    if (next && layer.parentElement !== home) home.append(layer);
+    else if (target && next) leaveCopy();
     resized.disconnect();
     target = next;
     box.classList.toggle("on", Boolean(target));

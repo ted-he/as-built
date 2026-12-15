@@ -54,6 +54,9 @@
   --cross-light-link: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='31' height='31' shape-rendering='crispEdges'%3E%3Cpath fill='%234F5E50' d='M15 0h1v11h-1zM15 20h1v11h-1zM0 15h11v1h-11zM20 15h11v1h-11zM11 11h9v9h-9z'/%3E%3C/svg%3E") 15 15, pointer;
   --cross-dark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='31' height='31' shape-rendering='crispEdges'%3E%3Cpath fill='%23D2D7C6' d='M15 0h1v11h-1zM15 20h1v11h-1zM0 15h11v1h-11zM20 15h11v1h-11zM11 11h9v9h-9zM12 12v7h7v-7z'/%3E%3C/svg%3E") 15 15, crosshair;
   --cross-dark-link: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='31' height='31' shape-rendering='crispEdges'%3E%3Cpath fill='%23D2D7C6' d='M15 0h1v11h-1zM15 20h1v11h-1zM0 15h11v1h-11zM20 15h11v1h-11zM11 11h9v9h-9z'/%3E%3C/svg%3E") 15 15, pointer;
+  /* The same shapes to cut the cursor over photos out of (see .photo-cursor) */
+  --cross-shape: path("M15 0h1v11h-1zM15 20h1v11h-1zM0 15h11v1h-11zM20 15h11v1h-11zM11 11h9v9h-9zM12 12v7h7v-7z");
+  --cross-shape-link: path("M15 0h1v11h-1zM15 20h1v11h-1zM0 15h11v1h-11zM20 15h11v1h-11zM11 11h9v9h-9z");
   --cursor: var(--cross-light);
   --cursor-link: var(--cross-light-link);
 }
