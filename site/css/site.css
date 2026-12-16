@@ -113,6 +113,9 @@ a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 .photo-column { display: flex; flex-direction: column; gap: 24px; }
 .photo { order: var(--order); margin: 0; display: flex; flex-direction: column; gap: 10px; background: var(--bg); }
 .photo a { display: block; position: relative; }
+/* Until a photo or its map arrives, an empty box like the project cards. The photo covers its own;
+   the border is a shadow so that it takes up no space. */
+.photo a, .contour::after { background: var(--surface); box-shadow: inset 0 0 0 1px var(--border); }
 /* Its contour map (contour.js), which covers it until the mouse is on it. The image is only how strong the ink is
    at each point, so the map is in the theme's colours. */
 .contour {
@@ -123,11 +126,17 @@ a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
   pointer-events: none;
 }
 .photo a:is(:hover, :focus-visible) .contour { opacity: 0; }
-@media (prefers-reduced-motion: reduce) { .contour { transition: none; } }
-.contour::before {
+/* The map (::before) fades in as the empty box (::after) fades out. */
+.contour::before, .contour::after {
   content: "";
   position: absolute;
   inset: 0;
+  transition: opacity 400ms;
+}
+.contour::after, .contour.loading::before { opacity: 0; }
+.contour.loading::after { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .contour, .contour::before, .contour::after { transition: none; } }
+.contour::before {
   background: var(--schem-ink);
   -webkit-mask: var(--map, linear-gradient(transparent, transparent)) 0 0 / 100% 100%;
   mask: var(--map, linear-gradient(transparent, transparent)) 0 0 / 100% 100%;

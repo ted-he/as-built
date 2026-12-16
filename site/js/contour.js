@@ -12,16 +12,19 @@
       nearby.unobserve(map);
       const image = new Image();
       image.crossOrigin = "anonymous"; // as CSS asks for masks, so that it uses this copy
-      image.onload = () => map.style.setProperty("--map", `url("${image.src}")`);
+      image.onload = () => {
+        map.style.setProperty("--map", `url("${image.src}")`);
+        map.classList.remove("loading");
+      };
       image.onerror = () => map.remove(); // better the photo than a blank
       image.src = map.parentElement.dataset.contour;
     }
   }, { rootMargin: "1000px" });
 
   for (const link of document.querySelectorAll(".photo a[data-contour]")) {
-    // Blank until its image arrives, so that the photo doesn't flash up first.
+    // An empty box until its image arrives, so that the photo doesn't flash up first.
     const map = document.createElement("span");
-    map.className = "contour";
+    map.className = "contour loading";
     link.append(map);
     nearby.observe(map);
   }
