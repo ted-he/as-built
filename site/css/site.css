@@ -135,6 +135,7 @@ a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 }
 .contour::after, .contour.loading::before { opacity: 0; }
 .contour.loading::after { opacity: 1; }
+.contour.saved::before, .contour.saved::after { transition: none; }
 @media (prefers-reduced-motion: reduce) { .contour, .contour::before, .contour::after { transition: none; } }
 .contour::before {
   background: var(--schem-ink);

@@ -14,6 +14,9 @@
       image.crossOrigin = "anonymous"; // as CSS asks for masks, so that it uses this copy
       image.onload = () => {
         map.style.setProperty("--map", `url("${image.src}")`);
+        // No fade if it was already saved, so there was no wait: nothing came over the network.
+        const timing = performance.getEntriesByName(image.src).at(-1);
+        map.classList.toggle("saved", timing?.transferSize === 0);
         map.classList.remove("loading");
       };
       image.onerror = () => map.remove(); // better the photo than a blank
