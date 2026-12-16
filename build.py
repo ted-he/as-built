@@ -418,10 +418,12 @@ def render_photography(items: list[dict], root: str) -> str:
             size += f' srcset="{srcset}" sizes="{PREVIEW_SIZES}"'
         taken = f' data-taken="{esc(item["taken"])}"' if item.get("taken") else ""
         contour = f' data-contour="{esc(link(item["contour"], root))}"' if item.get("contour") else ""
+        # Here rather than added by contour.js, or the photo would show until that had run.
+        cover = '<span class="contour loading"></span>' if contour else ""
         shortest = heights.index(min(heights))
         heights[shortest] += item.get("height", 2) / item.get("width", 3) + 0.14  # caption and gap
         columns[shortest].append(f"""          <figure class="photo" id="{esc(item.get("id", f"photo-{i + 1}"))}" style="--order: {i}">
-            <a href="{src}"{taken}{contour}><img alt="{need(item, "alt", "photos", i)}" loading="lazy"{size} src="{shown}"></a>{caption}
+            <a href="{src}"{taken}{contour}><img alt="{need(item, "alt", "photos", i)}" loading="lazy"{size} src="{shown}">{cover}</a>{caption}
           </figure>""")
     body = '      <div class="grid">\n' + "\n".join(
         '        <div class="photo-column">\n' + "\n".join(column) + "\n        </div>" for column in columns
