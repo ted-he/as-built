@@ -62,7 +62,7 @@
     const paint = paints.find((entry) => entry.name === "first-paint") || paints[0];
     const marks = [["loaded", entries[0].loadEventEnd]];
     if (paint) marks.push(["first paint", paint.startTime]);
-    const images = entries.filter((entry) => entry.initiatorType === "img").map((entry) => entry.responseEnd);
+    const images = entries.filter((entry) => entry.initiatorType === "img" || entry.name.includes("/photos/contour/")).map((entry) => entry.responseEnd);
     if (images.length) marks.push(["images", Math.max(...images)]);
     marks.sort((a, b) => a[1] - b[1]); // earlier ones are labelled higher, so no line crosses a label
     const range = Math.max(1, ...entries.map((entry) => entry.responseEnd), ...marks.map(([, time]) => time));

@@ -5,24 +5,33 @@
 (() => {
   if (!matchMedia("(hover: hover)").matches) return;
 
+  async function load(map) {
+    const url = new URL(map.parentElement.dataset.contour, location.href).href;
+    try {
+      // A saved copy is used without asking the server whether the file has changed: build.py
+      // gives a map a new address when it does.
+      const response = await fetch(url, { cache: "force-cache" });
+      if (!response.ok) throw new Error(`${response.status} for ${url}`);
+      const image = new Image();
+      image.src = URL.createObjectURL(await response.blob());
+      await image.decode(); // so that it is ready to be drawn
+      // Only fades in if it was downloaded. If it was saved, the browser counts no bytes or has
+      // no entry for it. Every map is far larger than 1000.
+      const timing = performance.getEntriesByName(url).at(-1);
+      map.classList.toggle("saved", !(timing?.transferSize > 1000));
+      map.style.setProperty("--map", `url("${image.src}")`);
+      map.classList.remove("loading");
+    } catch {
+      map.remove(); // better the photo than a blank
+    }
+  }
+
   // Like the photos, maps are only fetched when they are about to be scrolled to.
   const nearby = new IntersectionObserver((entries) => {
     for (const { isIntersecting, target: map } of entries) {
       if (!isIntersecting) continue;
       nearby.unobserve(map);
-      const image = new Image();
-      image.crossOrigin = "anonymous"; // as CSS asks for masks, so that it uses this copy
-      image.onload = () => {
-        map.style.setProperty("--map", `url("${image.src}")`);
-        // Only fades in if it was downloaded, not if the browser had it saved. Then Chrome counts 0
-        // bytes, or 300 if it asked the server whether the file had changed, and Firefox may not
-        // have an entry at all. Every map is far larger than 1000.
-        const timing = performance.getEntriesByName(image.src).at(-1);
-        map.classList.toggle("saved", !(timing?.transferSize > 1000));
-        map.classList.remove("loading");
-      };
-      image.onerror = () => map.remove(); // better the photo than a blank
-      image.src = map.parentElement.dataset.contour;
+      load(map);
     }
   }, { rootMargin: "1000px" });
 

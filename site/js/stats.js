@@ -35,7 +35,9 @@
   // for straight away are part of opening the page. Ones that come with scrolling or the viewer
   // aren't, and nor are the pages that nav.js fetches ahead.
   function belongs(entry, loaded) {
-    return entry.startTime <= loaded || (entry.initiatorType === "img" && entry.startTime <= loaded + 500);
+    if (entry.name.startsWith("blob:")) return false; // a map that contour.js has already fetched
+    const image = entry.initiatorType === "img" || entry.name.includes("/photos/contour/");
+    return entry.startTime <= loaded || (image && entry.startTime <= loaded + 500);
   }
 
   function start() {

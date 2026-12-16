@@ -16,6 +16,7 @@ Needs Python 3.11+, and the `markdown` and `pillow` packages:
 """
 
 import functools
+import hashlib
 import html
 import http.server
 import io
@@ -324,10 +325,13 @@ def photo_entry(photo: Photo) -> dict:
     previews = {width: f"photos/{width}/{name}" for width in photo.previews}
     if photo.width <= PREVIEW_WIDTHS[-1]:
         previews[photo.width] = f"photos/{name}"  # too small for every preview, so it is one itself
+    # Browsers keep using the map they have saved for an address (see contour.js), so a map that
+    # changes needs a new one.
+    version = hashlib.sha256(photo.contour).hexdigest()[:10]
     return {
         "src": f"photos/{name}",
         "previews": previews,
-        "contour": f"photos/contour/{urllib.parse.quote(Path(photo.name).stem)}.png",
+        "contour": f"photos/contour/{urllib.parse.quote(Path(photo.name).stem)}.png?v={version}",
         "id": re.sub(r"[^A-Za-z0-9_-]+", "-", Path(photo.name).stem),  # its address: /photography/#id
         "taken": month(photo.taken),
         "alt": photo.alt,
