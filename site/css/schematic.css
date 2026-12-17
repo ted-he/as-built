@@ -320,6 +320,7 @@ body { position: relative; }
   clip-path: var(--fill); /* all of it but the selected photos */
 }
 .marquee.touching { border-style: dashed; }
+.selecting, .selecting * { -webkit-user-select: none !important; user-select: none !important; }
 .picked::before, .picked::after { display: none; }
 .picked.clear { background: none; }
 .inspect-label.unnamed { visibility: hidden; }

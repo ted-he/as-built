@@ -194,26 +194,18 @@
   // --- Selection box ---
   // Dragged to the right it selects what is entirely inside it, and to the left (dashed)
   // whatever it touches. Either way, the sections it touches show their detail, as they do when
-  // the cursor is in them. Text can still be selected, by starting on it.
+  // the cursor is in them. Text is selected by double- or triple-clicking it, or with Shift, and
+  // a click that doesn't move is still a click. In the photo viewer it
+  // only selects what is in the viewer, and starts anywhere but on the photo, where dragging
+  // moves it.
 
   const root = document.documentElement;
   const bands = [...document.querySelectorAll(".stack > .band")];
   const picked = new Map(); // selected element -> its box
   let drag = null; // from pressing the button: where, in the page, and the box once it has moved
 
-  function onText({ target: element, clientX: x, clientY: y }) {
-    const range = document.createRange();
-    return [...element.childNodes].some((node) => {
-      if (node.nodeType !== Node.TEXT_NODE || !node.data.trim()) return false;
-      range.selectNodeContents(node);
-      // With some room around it, as the start of a line is easy to miss
-      return [...range.getClientRects()].some((r) =>
-        x >= r.left - 8 && x <= r.right + 8 && y >= r.top - 4 && y <= r.bottom + 4);
-    });
-  }
-
   // A selected photo is uncovered, as it is under the cursor (see .contour in site.css).
-  const photo = ".photo img";
+  const photo = ".photo img, .viewer-view img";
   const uncover = (element, on) => element.closest(".photo a")?.classList.toggle("uncovered", on);
 
   function pick(elements) {
@@ -242,7 +234,10 @@
     const named = [];
     const boxes = new Map([...picked].map(([element, outline]) => [element, outline.getBoundingClientRect()]));
     for (const [element, { firstChild: name }] of picked) {
-      const rect = name.getBoundingClientRect();
+      // Less the pixel along each edge, as it sits on its own box's edge, and so on the edge of
+      // one beside it in a row
+      const { x, y, width, height } = name.getBoundingClientRect();
+      const rect = new DOMRect(x + 1, y + 1, width - 2, height - 2);
       const inside = [...picked.keys()].some((other) => other !== element && other.contains(element));
       const covers = [...boxes].some(([other, box]) => other !== element && overlaps(rect, box));
       const hidden = inside || covers || named.some((other) => overlaps(rect, other));
@@ -270,14 +265,14 @@
     drag.box.classList.toggle("touching", touching);
 
     const elements = new Map();
-    for (const element of document.querySelectorAll(content)) {
-      if (element.closest("dialog")) continue;
+    for (const element of drag.home.querySelectorAll(content)) {
+      if (drag.home === document.body && element.closest("dialog")) continue;
       const r = bounds(element);
       if (!r.width || !r.height) continue;
       const inside = r.left >= area.left && r.right <= area.right && r.top >= area.top && r.bottom <= area.bottom;
       if (inside || (touching && overlaps(r, area))) elements.set(element, r);
     }
-    const lit = bands.map((band) => overlaps(reach(band), area));
+    const lit = bands.map((band) => drag.home === document.body && overlaps(reach(band), area));
     bands.forEach((band, i) => band.classList.toggle("lit", lit[i]));
     const same = elements.size === picked.size && [...elements.keys()].every((element) => picked.has(element));
     if (!same) pick(elements);
@@ -293,6 +288,7 @@
       for (const outline of [drag.box, ...picked.values()]) fadeAway(outline);
       for (const element of picked.keys()) uncover(element, false);
       picked.clear();
+      root.classList.remove("selecting");
       for (const band of bands) band.classList.remove("lit");
       // The click that follows isn't meant for what is under the cursor.
       const swallow = (event) => { event.preventDefault(); event.stopPropagation(); };
@@ -307,22 +303,30 @@
     if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
     if (event.clientX >= root.clientWidth || event.clientY >= root.clientHeight) return; // a scrollbar
     // In the viewer dragging moves the photo, and posts are there to be read and quoted.
-    if (event.target.closest("dialog, button, .prose:not(#about *)") || onText(event)) return;
+    if (event.target.closest(".viewer-view, .prose:not(#about *)")) return;
+    const home = event.target.closest("dialog") ?? document.body;
+    if (home === document.body && document.querySelector("dialog[open]")) return; // behind it
+    if (layer.parentElement !== home) home.append(layer);
     const origin = layer.getBoundingClientRect();
-    drag = { x: event.clientX - origin.left, y: event.clientY - origin.top, startX: event.clientX, startY: event.clientY, box: null };
+    drag = { home, x: event.clientX - origin.left, y: event.clientY - origin.top, startX: event.clientX, startY: event.clientY, box: null };
   });
-  // Instead of selecting text, or dragging a photo out of the page
-  for (const type of ["selectstart", "dragstart"]) {
-    document.addEventListener(type, (event) => { if (drag) event.preventDefault(); });
-  }
+  // Text that a drag starts on is selected as usual until the box appears, and then not. Nor is
+  // a link or photo dragged out of the page.
+  document.addEventListener("dragstart", (event) => { if (drag) event.preventDefault(); });
+  const unselect = () => getSelection().removeAllRanges();
+  document.addEventListener("selectionchange", () => { if (drag?.box && !getSelection().isCollapsed) unselect(); });
   addEventListener("pointermove", (event) => {
     if (!drag) return;
     if (!(event.buttons & 1)) return release(); // let go of where the page couldn't tell
     if (!drag.box) {
       if (Math.hypot(event.clientX - drag.startX, event.clientY - drag.startY) <= 5) return;
-      root.setPointerCapture(event.pointerId); // carries on outside the window, and nothing is hovered
+      // Carries on outside the window, and nothing is hovered. Not the page under an open viewer,
+      // which can't have it.
+      (drag.home === document.body ? root : drag.home).setPointerCapture(event.pointerId);
       inspect(null);
-      if (layer.parentElement !== document.body) document.body.append(layer); // left in the viewer
+      unselect();
+      root.classList.add("selecting");
+      if (layer.parentElement !== drag.home) drag.home.append(layer);
       drag.box = document.createElement("div");
       drag.box.className = "marquee";
       layer.append(drag.box);
@@ -334,5 +338,11 @@
   addEventListener("scroll", select, { passive: true });
   addEventListener("pointerup", release);
   addEventListener("pointercancel", release);
-  addEventListener("keydown", (event) => { if (event.key === "Escape") release(); });
+  // Escape lets go of the box, without also closing the viewer.
+  addEventListener("keydown", (event) => {
+    if (event.key !== "Escape" || !drag?.box) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    release();
+  }, { capture: true });
 })();
