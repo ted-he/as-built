@@ -232,6 +232,9 @@
   .band:hover { --detail: 1; --gap-detail: 1; }
   .band:hover + .band { --gap-detail: 1; }
 }
+/* The same for every section that the selection box is in (inspect.js) */
+.band.lit { --detail: 1; --gap-detail: 1; }
+.band.lit + .band { --gap-detail: 1; }
 /* The always-on overlay (overlay.js): every section as if the cursor were in it. */
 :root[data-schematic] .band { --detail: 1; --gap-detail: 1; }
 .tag, .entries, .grid-dims, .margin-dim,
@@ -301,6 +304,25 @@ body { position: relative; }
   white-space: nowrap;
 }
 .inspect-label.flip { left: auto; right: -1px; }
+
+/* Selection box, and what is in it: the inspector's boxes without the guides, which would be
+   too many. Dashed when it selects whatever it touches. */
+.marquee {
+  position: absolute;
+  box-sizing: border-box;
+  border: 1px solid var(--schem-ink);
+}
+.marquee::before {
+  content: "";
+  position: absolute;
+  inset: -1px; /* over the border too, so that --fill is measured from the box's corner */
+  background: color-mix(in srgb, var(--schem-ink) 8%, transparent);
+  clip-path: var(--fill); /* all of it but the selected photos */
+}
+.marquee.touching { border-style: dashed; }
+.picked::before, .picked::after { display: none; }
+.picked.clear { background: none; }
+.inspect-label.unnamed { visibility: hidden; }
 
 /* The title block only touches the column edge, and so only gets ticks, on phones */
 @media (min-width: 761px) { .details::before { display: none; } }

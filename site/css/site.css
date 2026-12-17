@@ -125,7 +125,7 @@ a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
   transition: opacity 120ms;
   pointer-events: none;
 }
-.photo a:is(:hover, :focus-visible) .contour { opacity: 0; }
+.photo a:is(:hover, :focus-visible, .uncovered) .contour { opacity: 0; }
 /* Only where contour.js will fill it in, and a mouse can uncover the photo */
 @media not ((hover: hover) and (scripting: enabled)) { .contour { display: none; } }
 /* The map (::before) fades in as the empty box (::after) fades out. */

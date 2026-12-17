@@ -1,5 +1,6 @@
 // Hover inspector: outlines the content under the cursor and labels it with its name and size.
 // Only real content is listed here, never wrappers or the schematic overlay itself.
+// Dragging draws a selection box, as in CAD software, which does the same to everything in it.
 
 (() => {
   const content = [
@@ -128,19 +129,26 @@
     }
   }
 
-  function draw() {
-    if (!target) return;
-    const rect = bounds(target);
+  function place(element, rect) {
     const origin = layer.getBoundingClientRect();
-    box.style.left = `${rect.left - origin.left}px`;
-    box.style.top = `${rect.top - origin.top}px`;
-    box.style.width = `${rect.width}px`;
-    box.style.height = `${rect.height}px`;
+    element.style.left = `${rect.left - origin.left}px`;
+    element.style.top = `${rect.top - origin.top}px`;
+    element.style.width = `${rect.width}px`;
+    element.style.height = `${rect.height}px`;
+  }
 
-    const name = target.localName + (target.classList.length ? `.${target.classList[0]}` : "");
+  function write(label, element, rect) {
+    const name = element.localName + (element.classList.length ? `.${element.classList[0]}` : "");
     label.textContent = `${name} · ${Math.round(rect.width)} × ${Math.round(rect.height)}`;
     // Line the label up with the box's right edge where it would run off the page.
     label.classList.toggle("flip", rect.left + label.offsetWidth > document.documentElement.clientWidth);
+  }
+
+  function draw() {
+    if (!target) return;
+    const rect = bounds(target);
+    place(box, rect);
+    write(label, target, rect);
     drawDistances(rect);
   }
 
@@ -148,13 +156,17 @@
 
   const still = matchMedia("(prefers-reduced-motion: reduce)");
 
+  function fadeAway(element) {
+    if (still.matches) return element.remove();
+    element.classList.remove("on");
+    element.animate({ opacity: [1, 0] }, { duration: 120, easing: "ease" }).finished.finally(() => element.remove());
+  }
+
   // There is one box, so when it moves on to something else a copy stays behind to fade out.
   function leaveCopy() {
-    if (still.matches) return;
     const copy = box.cloneNode(true);
-    copy.classList.remove("on");
     layer.prepend(copy); // under the box
-    copy.animate({ opacity: [1, 0] }, { duration: 120, easing: "ease" }).finished.finally(() => copy.remove());
+    fadeAway(copy);
   }
 
   // Follows the cursor immediately. The last thing always fades out: here when the cursor goes
@@ -178,4 +190,149 @@
   });
   document.documentElement.addEventListener("pointerleave", () => inspect(null));
   addEventListener("resize", draw);
+
+  // --- Selection box ---
+  // Dragged to the right it selects what is entirely inside it, and to the left (dashed)
+  // whatever it touches. Either way, the sections it touches show their detail, as they do when
+  // the cursor is in them. Text can still be selected, by starting on it.
+
+  const root = document.documentElement;
+  const bands = [...document.querySelectorAll(".stack > .band")];
+  const picked = new Map(); // selected element -> its box
+  let drag = null; // from pressing the button: where, in the page, and the box once it has moved
+
+  function onText({ target: element, clientX: x, clientY: y }) {
+    const range = document.createRange();
+    return [...element.childNodes].some((node) => {
+      if (node.nodeType !== Node.TEXT_NODE || !node.data.trim()) return false;
+      range.selectNodeContents(node);
+      // With some room around it, as the start of a line is easy to miss
+      return [...range.getClientRects()].some((r) =>
+        x >= r.left - 8 && x <= r.right + 8 && y >= r.top - 4 && y <= r.bottom + 4);
+    });
+  }
+
+  // A selected photo is uncovered, as it is under the cursor (see .contour in site.css).
+  const photo = ".photo img";
+  const uncover = (element, on) => element.closest(".photo a")?.classList.toggle("uncovered", on);
+
+  function pick(elements) {
+    for (const [element, outline] of picked) {
+      if (elements.has(element)) continue;
+      picked.delete(element);
+      uncover(element, false);
+      fadeAway(outline);
+    }
+    for (const [element, rect] of elements) {
+      if (picked.has(element)) continue;
+      const outline = document.createElement("div");
+      outline.className = "inspect ann picked on";
+      outline.classList.toggle("clear", element.matches(photo));
+      const name = document.createElement("span");
+      name.className = "inspect-label";
+      outline.append(name);
+      drag.box.before(outline);
+      place(outline, rect);
+      write(name, element, rect);
+      picked.set(element, outline);
+      uncover(element, true);
+    }
+    // Only the outermost are named, and only where the name doesn't cover another one or anything
+    // else that is selected.
+    const named = [];
+    const boxes = new Map([...picked].map(([element, outline]) => [element, outline.getBoundingClientRect()]));
+    for (const [element, { firstChild: name }] of picked) {
+      const rect = name.getBoundingClientRect();
+      const inside = [...picked.keys()].some((other) => other !== element && other.contains(element));
+      const covers = [...boxes].some(([other, box]) => other !== element && overlaps(rect, box));
+      const hidden = inside || covers || named.some((other) => overlaps(rect, other));
+      name.classList.toggle("unnamed", hidden);
+      if (!hidden) named.push(rect);
+    }
+  }
+
+  // Where the cursor would be in a section: its column, and the gap above it, if it has one.
+  function reach(band) {
+    const column = band.querySelector(":scope > .wrap").getBoundingClientRect();
+    const top = band.previousElementSibling?.getBoundingClientRect().bottom ?? column.top;
+    return new DOMRect(column.left, top, column.width, column.bottom - top);
+  }
+
+  function select() {
+    if (!drag?.box) return;
+    const origin = layer.getBoundingClientRect(); // moves as the page scrolls
+    const from = { x: drag.x + origin.left, y: drag.y + origin.top };
+    const left = Math.min(from.x, drag.toX);
+    const top = Math.min(from.y, drag.toY);
+    const area = new DOMRect(left, top, Math.abs(drag.toX - from.x), Math.abs(drag.toY - from.y));
+    const touching = drag.toX < from.x;
+    place(drag.box, area);
+    drag.box.classList.toggle("touching", touching);
+
+    const elements = new Map();
+    for (const element of document.querySelectorAll(content)) {
+      if (element.closest("dialog")) continue;
+      const r = bounds(element);
+      if (!r.width || !r.height) continue;
+      const inside = r.left >= area.left && r.right <= area.right && r.top >= area.top && r.bottom <= area.bottom;
+      if (inside || (touching && overlaps(r, area))) elements.set(element, r);
+    }
+    const lit = bands.map((band) => overlaps(reach(band), area));
+    bands.forEach((band, i) => band.classList.toggle("lit", lit[i]));
+    const same = elements.size === picked.size && [...elements.keys()].every((element) => picked.has(element));
+    if (!same) pick(elements);
+
+    // The fill leaves out selected photos, which are there to be seen in their own colours.
+    const holes = [...elements].filter(([element]) => element.matches(photo)).map(([, r]) =>
+      `M${r.left - area.left} ${r.top - area.top}h${r.width}v${r.height}h${-r.width}z`);
+    drag.box.style.setProperty("--fill", `path(evenodd, "M0 0h${area.width}v${area.height}h${-area.width}z${holes.join("")}")`);
+  }
+
+  function release() {
+    if (drag?.box) {
+      for (const outline of [drag.box, ...picked.values()]) fadeAway(outline);
+      for (const element of picked.keys()) uncover(element, false);
+      picked.clear();
+      for (const band of bands) band.classList.remove("lit");
+      // The click that follows isn't meant for what is under the cursor.
+      const swallow = (event) => { event.preventDefault(); event.stopPropagation(); };
+      addEventListener("click", swallow, { capture: true });
+      setTimeout(() => removeEventListener("click", swallow, { capture: true }));
+    }
+    drag = null;
+  }
+
+  addEventListener("pointerdown", (event) => {
+    if (event.pointerType !== "mouse" || event.button) return;
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    if (event.clientX >= root.clientWidth || event.clientY >= root.clientHeight) return; // a scrollbar
+    // In the viewer dragging moves the photo, and posts are there to be read and quoted.
+    if (event.target.closest("dialog, button, .prose:not(#about *)") || onText(event)) return;
+    const origin = layer.getBoundingClientRect();
+    drag = { x: event.clientX - origin.left, y: event.clientY - origin.top, startX: event.clientX, startY: event.clientY, box: null };
+  });
+  // Instead of selecting text, or dragging a photo out of the page
+  for (const type of ["selectstart", "dragstart"]) {
+    document.addEventListener(type, (event) => { if (drag) event.preventDefault(); });
+  }
+  addEventListener("pointermove", (event) => {
+    if (!drag) return;
+    if (!(event.buttons & 1)) return release(); // let go of where the page couldn't tell
+    if (!drag.box) {
+      if (Math.hypot(event.clientX - drag.startX, event.clientY - drag.startY) <= 5) return;
+      root.setPointerCapture(event.pointerId); // carries on outside the window, and nothing is hovered
+      inspect(null);
+      if (layer.parentElement !== document.body) document.body.append(layer); // left in the viewer
+      drag.box = document.createElement("div");
+      drag.box.className = "marquee";
+      layer.append(drag.box);
+    }
+    drag.toX = event.clientX;
+    drag.toY = event.clientY;
+    select();
+  });
+  addEventListener("scroll", select, { passive: true });
+  addEventListener("pointerup", release);
+  addEventListener("pointercancel", release);
+  addEventListener("keydown", (event) => { if (event.key === "Escape") release(); });
 })();
